@@ -1,4 +1,3 @@
-/* SIRA ATS Check — client-side CV evaluation. No backend; file never leaves the device. */
 'use strict';
 const STOPWORDS = new Set('a an the and for with you your are will this that from have has our their they them who can all any per etc job role work team skills experience years plus strong ability knowledge including other about into across within such well must new we looking requirements seeking candidate responsibilities nice ideal preferred bonus familiarity of to in on is be as at by or it its if so us do does not no off up out over more most than then too very just also may might would could should'.split(' '));
 const IRR={built:'build',led:'lead',ran:'run',wrote:'write',made:'make',grew:'grow',taught:'teach',won:'win',sold:'sell',held:'hold',met:'meet',took:'take',gave:'give',did:'do',spoke:'speak',drove:'drive',driven:'drive',written:'write',known:'know',shown:'show',brought:'bring',bought:'buy',caught:'catch',sought:'seek',sent:'send',spent:'spend',meant:'mean',kept:'keep',lost:'lose',paid:'pay'};
@@ -20,7 +19,6 @@ function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function toast(msg){ const t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2200); }
 const AR_RE=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
-/* ---- file extraction (same libraries as the builder) ---- */
 async function loadImportLibrary(name,src){
   if(window[name]) return;
   await new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=src; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); });
@@ -57,7 +55,6 @@ async function extractCVFile(file){
   }finally{await pdf.destroy();}
 }
 
-/* ---- evaluation heuristics ---- */
 const SECTION_PATTERNS={
   summary:/^(professional\s+)?(summary|profile|objective|about)\b/,
   education:/^(education|academic)\b/,
@@ -89,7 +86,6 @@ function evaluateCV(text,jdText){
   const lines=text.split('\n');
   const sec=findSections(text);
 
-  /* contact */
   const hasEmail=/[^\s@]+@[^\s@]+\.[^\s@]{2,}/.test(text);
   add('contact',hasEmail,8,'مفيش إيميل واضح في الـ CV — اكتبه في أول سطر، من غيره الشركة مش هتعرف ترد عليك');
   const phoneM=text.match(/\+?\d[\d\s().-]{7,}\d/);
@@ -101,14 +97,12 @@ function evaluateCV(text,jdText){
   const nameOK=firstLine.length>=3 && firstLine.length<=60 && !/@|\d{6,}/.test(firstLine) && firstLine.split(/\s+/).length<=6 && !AR_RE.test(firstLine);
   add('contact',nameOK,2,'خلي أول سطر في الـ CV هو اسمك بالإنجليزي — الـ ATS بيقراه كاسم صاحب الملف','warn');
 
-  /* sections */
   add('sections',!!sec.summary,6,'ضيف قسم Summary أو Objective في أول الـ CV — أهم 3 سطور بيقراهم الـ ATS والـ recruiter');
   add('sections',!!sec.education,6,'ضيف قسم Education بعنوان إنجليزي واضح: الجامعة والتخصص وسنين الدراسة');
   add('sections',!!(sec.experience||sec.projects),8,'ضيف قسم Experience أو Projects بعنوان واضح — دي أثقل حاجة عند أي نظام فرز');
   add('sections',!!sec.skills,6,'ضيف قسم Skills بعنوان واضح فيه مهاراتك الحقيقية — الـ ATS بيطابق عليها');
   add('sections',!!(sec.certs||sec.langs),2,'ضيف قسم Certifications أو Languages لو عندك — خانات زيادة بتقوّي الملف','warn');
 
-  /* content */
   const lower=text.toLowerCase();
   const verbHits=ACTION_VERBS.filter(v=>new RegExp('\\b'+v,'i').test(lower));
   add('content',verbHits.length>=3,6,'ابدأ كل نقطة خبرة بفعل قوي زي Developed أو Built أو Led — الأفعال دي بتوزن عند الـ ATS');
@@ -120,7 +114,6 @@ function evaluateCV(text,jdText){
   add('content',bulletCount>=3,5,'نظّم الخبرات والمشاريع بنقط (bullets) مش فقرات طويلة — أسهل في القراءة للنظام وللبني آدم');
   add('content',!AR_RE.test(text),4,'الـ CV فيه كلام بالعربي — أنظمة الـ ATS بتتلخبط فيه، خلّي الملف كله إنجليزي');
 
-  /* format & length */
   const inRange=nWords>=180&&nWords<=750, nearRange=nWords>=120&&nWords<=950;
   add('format',inRange||nearRange,8,nWords<180?'الـ CV قصير أوي ('+nWords+' كلمة) — ضيف تفاصيل في الخبرات والمهارات':(nWords>750?'الـ CV طويل ('+nWords+' كلمة) — خلّيه صفحة واحدة للطلبة وحديثي التخرج':''),
     inRange?'ok':'warn');
@@ -129,7 +122,6 @@ function evaluateCV(text,jdText){
   const pipeLines=lines.filter(l=>(l.match(/\|/g)||[]).length>=2).length;
   add('format',pipeLines<=1,3,'شكل الملف فيه جداول أو أعمدة (علامات | كتير) — استبدلها بتنسيق عمود واحد بسيط','warn');
 
-  /* JD keyword match or general depth */
   let missing=[],kwPct=null,hasJD=false;
   const jdTerms=[...new Set(tokenize(jdText))];
   if(jdTerms.length>0){
@@ -161,7 +153,6 @@ function evaluateCV(text,jdText){
   return {lo,hi,pct,words:nWords,checks,fixes,missing,hasJD,kwPct};
 }
 
-/* ---- page wiring ---- */
 let cvText='', evalMode='general';
 const $=id=>document.getElementById(id);
 

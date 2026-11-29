@@ -1,4 +1,3 @@
-/* SAMS majors (from SAMS Compass). Shared by builder + evaluate. */
 window.SAMS_MAJORS=[
 {id:'accounting',ar:'المحاسبة',en:'Accounting',kw:['Financial Accounting','Cost Accounting','Auditing','Taxation','Excel','Financial Statements','Bookkeeping','ERP','Budgeting','Reconciliation']},
 {id:'actuarial',ar:'العلوم الاكتوارية',en:'Actuarial Science',kw:['Statistics','Probability','Risk Analysis','Insurance','Data Analysis','Excel','Python','Financial Modeling','Pricing','Reserving']},
@@ -13,7 +12,7 @@ window.SAMS_MAJORS=[
 ];
 window.SAMS_ACADEMY='Sadat Academy for Management Sciences';
 window.SAMS_majorById=function(id){return window.SAMS_MAJORS.find(function(m){return m.id===id})||null};
-/* builder: chips that fill the major input. call samsMajorChips(inputId) after render */
+
 window.samsMajorChips=function(inp,onPick){
   var box=document.getElementById('majChips'),el=document.getElementById(inp);
   if(!box||!el)return;
@@ -27,7 +26,7 @@ window.samsMajorChips=function(inp,onPick){
     if(onPick)onPick(m);
   })});
 };
-/* evaluate page: track chips + suggested keywords */
+
 document.addEventListener('DOMContentLoaded',function(){
   var box=document.getElementById('trackChips');
   if(!box||!window.SAMS_MAJORS)return;
