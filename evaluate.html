@@ -15,6 +15,236 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="evaluate.css">
+
+<!-- SAMS appearance: prepaint preference and optional light palette -->
+<script data-sams-appearance>/* SAMS appearance control. The preference is shared by projects on this origin. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var media = matchMedia('(prefers-color-scheme: dark)');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  var running, change = 0;
+  var modes = ['light', 'mid', 'dark'];
+  var key = 'sams-appearance-v1';
+  var host, group, inputs, meta, originalMeta;
+  function read() {
+    try { return localStorage.getItem(key); } catch (_) { return null; }
+  }
+  function apply(next, animate) {
+    var mode = modes.indexOf(next) < 0 ? (media.matches ? 'dark' : 'light') : next;
+    var scheme = mode;
+    var token = ++change;
+    root.dataset.samsAppearance = mode;
+    if (group) {
+      group.dataset.mode = mode;
+      inputs[modes.indexOf(mode)].checked = true;
+    }
+    var update = function () {
+      if (token !== change) return;
+      root.dataset.samsScheme = scheme;
+      if (meta) meta.content = scheme === 'light' ? '#f7f2ea' : scheme === 'mid' ? '#dbd4c9' : originalMeta;
+    };
+    if (running) running.skipTransition();
+    if (!animate || reduced.matches || !document.startViewTransition || root.dataset.samsScheme === scheme) {
+      delete root.dataset.samsSwitching;
+      update();
+      return;
+    }
+    root.dataset.samsSwitching = '';
+    var current = document.startViewTransition(update);
+    running = current;
+    var finish = function () {
+      if (running === current) {
+        running = undefined;
+        delete root.dataset.samsSwitching;
+      }
+    };
+    current.finished.then(finish, finish);
+  }
+  function boot() {
+    var ar = root.lang.toLowerCase().startsWith('ar');
+    var labels = ar ? ['فاتح', 'وسط', 'داكن'] : ['Light', 'Middle', 'Dark'];
+    var name = ar ? 'مظهر الموقع' : 'Site appearance';
+    var paths = [
+      '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/>',
+      '<path d="M4 15v-1a5 5 0 0 1 8.9-3.1M9 4V2.5M3.5 6.6l1 1M1.9 11h1.5M14.5 6.8l1-1"/><path d="M7 20a3 3 0 1 1 .6-5.9 5 5 0 0 1 9.4-.7 3.4 3.4 0 1 1 1.3 6.6Z"/>',
+      '<path d="M20.7 15.6A8.6 8.6 0 0 1 8.4 3.3 9 9 0 1 0 20.7 15.6Z"/><path d="M17 3v4m-2-2h4"/>'
+    ];
+    host = document.createElement('div');
+    host.id = 'sams-appearance-control';
+    var shadow = host.attachShadow({mode: 'open'});
+    var style = document.createElement('style');
+    style.textContent = ":host{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(68px,calc(env(safe-area-inset-bottom,0px) + 68px));z-index:44;view-transition-name:sams-appearance-control;display:block;pointer-events:none;isolation:isolate;direction:ltr;line-height:1}\n@media(max-width:860px){:host-context(.iua-shell){bottom:calc(var(--iua-tabs-h,62px) + env(safe-area-inset-bottom,0px) + 62px)}}\n.pill{--step:44px;--size:44px;--pad:4px;--offset:88px;--base:#07152d;--rim:#5575a9;--mute:#9fafc8;--spot:#05132c;--icon:#97bfff;--focus:#9fc9ff;position:relative;display:grid;grid-template-columns:repeat(3,var(--step));padding:var(--pad);border:1px solid var(--rim);border-radius:999px;isolation:isolate;background:var(--base);box-shadow:inset 0 1px 4px #0009,inset 0 -1px 0 #ffffff15,0 3px 12px #0004;pointer-events:auto;user-select:none;direction:ltr;color-scheme:dark}\n:host-context(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .pill{--base:#cce3ff;--rim:#6584b6;--mute:#274a84;--spot:#fcf8ef;--icon:#083f92;--focus:#2655a2;box-shadow:inset 0 1px 0 #ffffff8c,0 3px 12px #0002;color-scheme:light}\n:host-context(html[data-sams-scheme=mid]) .pill{--base:#b9ccea;--spot:#eae4d9}\n.pill[data-mode=light]{--offset:0px}.pill[data-mode=mid]{--offset:44px}\n.indicator{position:absolute;left:var(--pad);top:var(--pad);width:var(--size);height:var(--size);border-radius:50%;background:var(--spot);box-shadow:inset 0 0 0 1px var(--rim),inset 0 1px 0 #ffffff14,0 2px 6px #0003;transform:translateX(var(--offset));transition:transform .42s cubic-bezier(.19,.88,.32,1.12),background-color .2s;pointer-events:none}\n.segment{position:relative;display:grid;place-items:center;width:var(--step);height:var(--size);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:var(--mute)}\n.segment input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}\n.icon{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;pointer-events:none}\n.icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .42s cubic-bezier(.19,.9,.27,1.26),color .18s;transform:scale(.88) rotate(-9deg)}\n.segment input:checked + .icon{color:var(--icon)}.segment input:checked + .icon svg{transform:scale(1.26) rotate(0)}\n@media (hover:hover){.segment:hover .icon{color:var(--icon)}.segment:hover input:not(:checked) + .icon svg{transform:scale(1.03) rotate(0)}}\n.segment input:focus-visible + .icon{outline:2px solid var(--focus);outline-offset:1px}\n@media (prefers-reduced-motion:reduce){.indicator,.icon svg{transition:none}}\n@media print{:host{display:none!important}}\n@media (forced-colors:active){.pill{border-color:ButtonText}.indicator{border:2px solid Highlight}.segment input:focus-visible+.icon{outline-color:Highlight}}\n";
+    shadow.append(style);
+    group = document.createElement('div');
+    group.className = 'pill';
+    group.dir = 'ltr';
+    group.lang = ar ? 'ar' : 'en';
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-label', name);
+    var indicator = document.createElement('span');
+    indicator.className = 'indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    group.append(indicator);
+    inputs = modes.map(function (mode, i) {
+      var label = document.createElement('label');
+      label.className = 'segment';
+      label.title = labels[i];
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'sams-appearance';
+      input.value = mode;
+      input.setAttribute('aria-label', labels[i]);
+      var icon = document.createElement('span');
+      icon.className = 'icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = '<svg viewBox="0 0 24 24" focusable="false">' + paths[i] + '</svg>';
+      label.append(input, icon);
+      group.append(label);
+      input.addEventListener('change', function () {
+        if (!input.checked) return;
+        try { localStorage.setItem(key, mode); } catch (_) {}
+        apply(mode, true);
+      });
+      return input;
+    });
+    shadow.append(group);
+    meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) originalMeta = meta.content;
+    apply(root.dataset.samsAppearance);
+    var skip = document.body.firstElementChild;
+    if (skip && skip.matches('a.skip, a.skip-link')) skip.after(host);
+    else document.body.prepend(host);
+  }
+  apply(read());
+  var sync = function () { if (modes.indexOf(read()) < 0) apply(null, true); };
+  if (typeof media.addEventListener === 'function') media.addEventListener('change', sync);
+  else if (typeof media.addListener === 'function') media.addListener(sync);
+  addEventListener('storage', function (event) { if (event.key === key || event.key === null) apply(read(), true); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
+  else boot();
+})();
+</script>
+<style data-sams-appearance>
+@media screen{
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])){color-scheme:light}
+
+html[data-sams-switching]::view-transition{pointer-events:none}
+html[data-sams-switching]::view-transition-old(root),html[data-sams-switching]::view-transition-new(root){animation-duration:230ms;animation-timing-function:ease-in-out}
+html[data-sams-switching]::view-transition-group(sams-appearance-control),html[data-sams-switching]::view-transition-new(sams-appearance-control){animation:none}
+html[data-sams-switching]::view-transition-old(sams-appearance-control){display:none}
+@media(prefers-reduced-motion:reduce){html[data-sams-switching]::view-transition-old(root),html[data-sams-switching]::view-transition-new(root){animation:none}}
+
+:where(html[data-sams-scheme=mid]){--sams-paper-1:#dbd4c9;--sams-paper-2:#dcd6ca;--sams-paper-3:#ded7cc;--sams-paper-4:#e1dacf;--sams-paper-5:rgba(219,212,201,0.9);--sams-paper-6:#ded7cc;--sams-paper-7:rgba(218,212,200,0.92);--sams-paper-8:#e0d9ce;--sams-paper-9:#dcd6ca;--sams-paper-10:#dfd9cd;--sams-paper-11:rgba(219,212,201,0.78);--sams-paper-12:rgba(219,212,201,0.72)}
+
+:root:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])){--bg:var(--sams-paper-1,#f7f2ea);--bg2:var(--sams-paper-2,#f8f3ea);--card:var(--sams-paper-3,#f9f4eb);--card2:var(--sams-paper-4,#fbf6eb);--line:rgba(126,140,168,0.128);--line2:rgba(126,140,168,0.227);--txt:#1e232d;--mut:#424f6a
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .topbar{background:var(--sams-paper-5,rgba(247,242,234,0.9))
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .brand-name b{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .hero-pill{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .hero h1 .g{background:linear-gradient(90deg,#2f4d89,#005780);background-clip:text;-webkit-background-clip:text
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .feats i{color:#005780
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .step-ico{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .inp,:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) textarea.inp,:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) select.inp{background:var(--sams-paper-6,#f9f4ea)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .inp::placeholder{color:#434e6e
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .err{color:#872a2d
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .chip{background:var(--sams-paper-6,#f9f4ea)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .chip.on{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .addbtn{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .fix{background:var(--sams-paper-6,#f9f4ea)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .fix i{color:#005780
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .fix.ok i{color:#006228
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .kw{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .sev-bad{color:#763b3c
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .sev-warn{color:#28556b
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .sev-ok{color:#025f33
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .srcbox{background:var(--sams-paper-6,#f9f4ea)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .edu h3 i{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .edu-list li i{color:#005780
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) footer{background:var(--sams-paper-7,rgba(246,242,233,0.92))
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .foot-credit{color:#3c4659
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .foot-credit b{color:#212327
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .social:hover{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .family a{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .toast{background:var(--sams-paper-8,#fbf5eb);color:#2f4d89;box-shadow:0 8px 26px rgba(22,31,49,0.145)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) ::selection{color:#212327
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .card:hover{box-shadow:0 12px 36px rgba(22,31,49,0.16)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .chip:hover{color:#2f4d89
+}
+
+@media screen {
+:root:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])){--bg:var(--sams-paper-1,#f7f2ea);--bg2:var(--sams-paper-9,#f8f3eb);--card:var(--sams-paper-3,#f9f4eb);--card2:var(--sams-paper-10,#faf5ec);--line:rgba(126,140,168,0.114);--line2:rgba(126,140,168,0.199);--txt:#202328;--mut:#3e4655
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .topbar{background:var(--sams-paper-11,rgba(247,242,234,0.78))
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .hero{background:linear-gradient(160deg,rgba(84,99,129,0.045),rgba(84,99,129,0.012));border:1px solid rgba(126,140,168,0.142)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .hero-pill{color:#374f7a
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .hero p{color:#3f4653
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .feats i{color:#2f4d89
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .card{background:linear-gradient(180deg,rgba(84,99,129,0.04),rgba(84,99,129,0.015));border-color:rgba(126,140,168,0.142)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .step-ico{color:#374f7a
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .inp,:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) textarea.inp,:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) select.inp,:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .chip{background:var(--sams-paper-9,#f8f3eb)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .inp::placeholder{color:#3c4659
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .inp::file-selector-button{color:#3c4e77
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .chip.on{color:#374f7a
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .fix{background:rgba(84,99,129,0.025)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .srcbox{background:var(--sams-paper-9,#f8f3eb)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .toast{background:var(--sams-paper-3,#f9f4eb)
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) footer{background:var(--sams-paper-12,rgba(247,242,234,0.72))
+}
+:where(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .social{color:#3c4e77
+}
+}
+
+
+:is(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .iua-brand img,:is(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .hub-main-logo,:is(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) .nav-logo img,:is(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) img.hero-logo,:is(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) img.brand-mark,:is(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) #logoHero,:is(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) #logoMarkFoot{background:#0e1526;border-radius:12px}
+:is(html:is([data-sams-scheme=light],[data-sams-scheme=mid])) #iua-ab{color:#18346d!important}
+
+}
+</style>
 </head>
 <body>
 <div class="topbar">
