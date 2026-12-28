@@ -2027,7 +2027,7 @@ function finish(){
     <div class="step-title" style="font-size:17px"><i class="fa-solid fa-file-lines" style="color:var(--brand2)"></i> الـ CV بتاعك</div>
     <p class="step-hint">قالب ATS-safe: عمود واحد، عناوين أقسام ستاندرد، من غير جداول أو صور — مصمم لسهولة قراءة النص، والنتيجة بتختلف حسب النظام.</p>
     <div class="cvholder">${cvHtml}</div>
-    <button class="btn btn-gold" style="width:100%" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> حمّل PDF / اطبع</button>
+    <button class="btn btn-gold" style="width:100%" onclick="cvDownloadPDF()"><i class="fa-solid fa-file-pdf"></i> حمّل PDF / اطبع</button>
     <button class="addbtn" style="margin-top:10px" onclick="goEdit()"><i class="fa-solid fa-pen"></i> عدّل أي حاجة</button>
     <button class="addbtn" style="border-color:rgba(248,113,113,.4);color:var(--bad);background:rgba(248,113,113,.05)" onclick="resetAll()"><i class="fa-solid fa-rotate-left"></i> ابدأ CV جديد من الصفر</button>
   </div>
@@ -2610,5 +2610,6 @@ body .iua-top a:hover{color:var(--brand2)!important}
   setTimeout(function(){ if(window.syncStepBack) window.syncStepBack(); },400);
 })();
 </script>
+<script src="cvpdf.js" defer></script>
 </body>
   </html>
