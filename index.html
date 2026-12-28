@@ -919,6 +919,11 @@ html[data-sams-scheme="mid"] .btn.btn-ghost:hover{color:#ffffff!important;border
 .rcard-mini .mini-actions{display:flex;align-items:center;gap:6px;flex:none}
 .mini-btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--txt);font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center}
 .mini-btn:active{transform:scale(.97)}
+/* the correction control stays on screen wherever the result page is scrolled */
+.result-editbar{position:fixed;inset-inline:0;bottom:0;z-index:40;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(4,6,13,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+html[data-sams-scheme=light] .result-editbar{background:rgba(248,243,227,.96)}
+html[data-sams-scheme=mid] .result-editbar{background:rgba(51,42,63,.96)}
+#result{padding-bottom:92px}
 /* summary previews: two lines each, so the three fit closer together */
 .sum-prev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}</style>
 <style data-sams-light-fix>/* light-mode readability */
@@ -1748,8 +1753,37 @@ BIND.summary = () => {
     document.querySelectorAll('#sumChips .chip').forEach(c=>c.classList.toggle('on',c===ch));
   }));
 };
+function eduStage(){
+  const e=S.edu||{};
+  const start=parseInt(String(e.start||'').slice(0,4),10), end=parseInt(String(e.end||'').slice(0,4),10);
+  const now=new Date().getFullYear(), month=new Date().getMonth()+1;
+  const ok=v=>v>=1990&&v<=2035;
+  if(!(ok(start)&&ok(end)) || end<start) return null;      // no usable dates
+  if(S.status==='switch') return null;                      // a working professional keeps that label
+  if(now>end || (now===end && month>=7)) return {code:'fresh'};
+  if(now<start) return {code:'student',year:1};
+  const year=now-start+1, total=end-start;
+  return {code:'student',year,final:(now===end || year>=total)};
+}
+function stageEn(){
+  const st=eduStage();
+  if(!st) return ({student1:'undergraduate student',student3:'senior undergraduate student',fresh:'recent graduate',internship:'internship candidate',switch:'professional'})[S.status] || 'candidate';
+  if(st.code==='fresh') return 'recent graduate';
+  if(st.final) return 'final-year undergraduate student';
+  const ord=['first-year','second-year','third-year','fourth-year'][st.year-1];
+  return ord?ord+' undergraduate student':'undergraduate student';
+}
+function stageAr(){
+  const st=eduStage();
+  if(!st) return ({student1:'طالب في السنة الأولى',student3:'طالب في السنة النهائية',fresh:'حديث التخرج',internship:'متقدم لفرصة تدريب',switch:'محترف'})[S.status] || 'متقدم';
+  if(st.code==='fresh') return 'حديث التخرج';
+  if(st.final) return 'طالب في السنة النهائية';
+  const ord=['الأولى','التانية','التالتة','الرابعة','الخامسة'][st.year-1];
+  return ord?('طالب في السنة '+ord):'طالب';
+}
+window.CVStageEn=stageEn; window.CVStageAr=stageAr;
 function buildSummaries(){
-  const who = ({student1:'undergraduate student',student3:'senior undergraduate student',fresh:'recent graduate',internship:'internship candidate',switch:'professional'})[S.status] || 'candidate';
+  const who = stageEn();
   const major = S.edu.major.trim();
   const uni = (S.edu.uni==='__other'?S.edu.uniOther:S.edu.uni).trim();
   const top3 = allSkills().slice(0,3);
@@ -2003,16 +2037,20 @@ function finish(){
     <button class="btn btn-gold" style="width:100%" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> حمّل PDF / اطبع</button>
     <button class="addbtn" style="margin-top:10px" onclick="goEdit()"><i class="fa-solid fa-pen"></i> عدّل أي حاجة</button>
     <button class="addbtn" style="border-color:rgba(248,113,113,.4);color:var(--bad);background:rgba(248,113,113,.05)" onclick="resetAll()"><i class="fa-solid fa-rotate-left"></i> ابدأ CV جديد من الصفر</button>
-  </div>`;
+  </div>
+  <div class="result-editbar"><button class="btn btn-primary" onclick="goEdit()"><i class="fa-solid fa-pen"></i> عدّل أي حاجة</button></div>`;
   r.style.display='block';
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'auto'});
 }
 function goEdit(){
-  document.getElementById('result').style.display='none';
-  document.getElementById('wizard').style.display='block';
-  document.getElementById('stepnav').style.display='flex';
+  const r=document.getElementById('result'), w=document.getElementById('wizard'), n=document.getElementById('stepnav');
+  if(r) r.style.display='none';
+  if(w) w.style.display='block';
+  if(n) n.style.display='flex';
   renderStep();
-  window.scrollTo({top:0,behavior:'smooth'});
+  /* jump, do not glide: from 2000px down the result page a smooth scroll looks
+     like the page is just moving and nothing opened */
+  window.scrollTo({top:0,behavior:'auto'});
 }
 function resetAll(){
   if(!confirm('هيمسح كل البيانات وتبدأ من الصفر. متأكد؟')) return;

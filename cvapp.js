@@ -20,7 +20,7 @@
   /* ---------------- summary in the active language ---------------- */
   function arabicSummary() {
     var s = ST(), c = s.contact || {}, e = s.edu || {};
-    var who = { student1: 'طالب في السنة الأولى', student3: 'طالب في السنة النهائية', fresh: 'حديث التخرج', internship: 'متقدم لفرصة تدريب', switch: 'محترف' }[s.status] || 'متقدم';
+    var who = (window.CVStageAr ? window.CVStageAr() : null) || { student1: 'طالب في السنة الأولى', student3: 'طالب في السنة النهائية', fresh: 'حديث التخرج', internship: 'متقدم لفرصة تدريب', switch: 'محترف' }[s.status] || 'متقدم';
     var major = (e.major || '').trim();
     var uni = (e.uni === '__other' ? e.uniOther : e.uni) || '';
     var head = who + (major ? ' في ' + major : '') + (uni ? ' بـ' + uni : '');
@@ -183,20 +183,25 @@
     if (heroEl) heroEl.style.display = 'none';
     var imp = document.getElementById('cvImport');
     if (imp) imp.style.display = 'none';
+    parts.push('<div class="result-editbar"><button class="btn btn-primary" onclick="goEdit()">' +
+      '<i class="fa-solid fa-pen"></i> عدّل أي حاجة</button></div>');
     r.innerHTML = parts.join('');
     r.style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   window.finish = renderResult;
   window.goEdit = function () {
-    document.getElementById('result').style.display = 'none';
-    document.getElementById('wizard').style.display = 'block';
-    document.getElementById('stepnav').style.display = 'flex';
+    var r = document.getElementById('result'), w = document.getElementById('wizard'), n = document.getElementById('stepnav');
+    if (r) r.style.display = 'none';
+    if (w) w.style.display = 'block';
+    if (n) n.style.display = 'flex';
     var imp = document.getElementById('cvImport');
     if (imp) imp.style.display = 'none';
-    window.CV.renderStep();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try { window.CV.renderStep(); } catch (e) {}
+    /* jump, do not glide: from far down the result page a smooth scroll looks
+       like the page merely moved and nothing opened */
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   /* ---------------- exports ---------------- */

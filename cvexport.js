@@ -176,7 +176,12 @@
       }
       blocks.push({
         type: 'entry', left: left || uniName, right: years,
-        sub: [A('edu.faculty', e.faculty), left ? uniName : ''].filter(Boolean).join(', '),
+        sub: (function () {
+          var fac = A('edu.faculty', e.faculty);
+          var flat = function (x) { return String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); };
+          var uniInFac = !!(fac && uniName && flat(fac).indexOf(flat(uniName)) >= 0);
+          return [fac, (left && !uniInFac) ? uniName : ''].filter(Boolean).join(', ');
+        })(),
         bullets: [],
         extras: [e.gpa ? (lang === 'ar' ? 'المعدل: ' : 'GPA: ') + e.gpa : '',
                  e.courses ? (lang === 'ar' ? 'مواد ذات صلة: ' : 'Relevant coursework: ') + A('edu.courses', e.courses) : ''].filter(Boolean)
