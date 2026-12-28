@@ -959,7 +959,12 @@ html[data-sams-scheme=light] body a[href*="capwv.github.io"]{color:#344d82!impor
   </section>
   <section id="wizard" style="display:none">
     <div class="pbar"><i id="pfill" style="width:0%"></i></div>
-    <div class="steps-lbl"><span id="pstep">الخطوة 1 من 9</span><span id="pname"></span></div>
+    <div class="steps-lbl">
+      <span class="steps-now"><span id="pstep">الخطوة 1 من 9</span><span id="pname"></span></span>
+      <button type="button" class="step-back" id="stepBack" onclick="prevStep()" aria-label="رجوع للخطوة السابقة">
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span>رجوع</span>
+      </button>
+    </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
       <button class="chip" id="saveToggle" onclick="toggleSavePref()" style="font-size:12.5px;padding:7px 12px"><i class="fa-solid fa-floppy-disk"></i> حفظ التقدم على الجهاز: <b>مقفول</b></button>
       <button class="chip" onclick="clearAllData()" style="font-size:12.5px;padding:7px 12px;color:var(--bad)"><i class="fa-solid fa-trash-can"></i> امسح كل بياناتي</button>
@@ -979,7 +984,6 @@ html[data-sams-scheme=light] body a[href*="capwv.github.io"]{color:#344d82!impor
 </div>
 
 <nav id="stepnav" class="stepnav" style="display:none">
-  <button class="btn btn-ghost" id="btnBack" onclick="prevStep()">رجوع</button>
   <button class="btn btn-primary" id="btnNext" onclick="nextStep()">التالي</button>
 </nav>
 
@@ -1184,10 +1188,11 @@ function renderStep(){
   document.getElementById('pstep').textContent = `الخطوة ${S.step+1} من ${STEPS.length}`;
   document.getElementById('pname').textContent = st.name;
   document.getElementById('btnNext').textContent = (S.step===STEPS.length-1)?'شوف النتيجة':'التالي';
-  document.getElementById('btnBack').style.visibility = S.step===0?'hidden':'visible';
+  {var _bb=document.getElementById('btnBack'); if(_bb) _bb.style.visibility = S.step===0?'hidden':'visible';}
   const body = document.getElementById('stepBody');
   body.innerHTML = RENDER[st.id]();
   if(BIND[st.id]) BIND[st.id]();
+  if(window.syncStepBack) window.syncStepBack();
 }
 function bindInp(id, obj, key){ const el=document.getElementById(id); if(el) el.addEventListener('input',e=>{obj[key]=e.target.value; save();}); }
 function latn(s){ return String(s||'').replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x6F0)); }
@@ -2145,7 +2150,7 @@ function clearImportedSource(){
 <script>
 (()=>{const o=window.renderStep;window.renderStep=function(){o.apply(this,arguments);const b=document.getElementById('stepBody');let j=document.getElementById('stepJump');if(!j){j=document.createElement('div');j.id='stepJump';j.style.cssText='display:flex;gap:4px;padding:8px 0;margin-bottom:6px';b.parentNode.insertBefore(j,b)}
 const st=STEPS[S.step];if(st&&location.hash!=='#step-'+st.id)location.hash='#step-'+st.id;
-j.innerHTML=STEPS.map((s,k)=>'<a class="btn btn-ghost" href="#step-'+s.id+'" title="'+s.name+'" style="display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 0;flex:1;min-width:0;'+(k==S.step?'outline:2px solid #3b82f6':'')+'">'+(k+1)+'</a>').join('');document.getElementById('btnBack').style.visibility='visible'}})();
+j.innerHTML=STEPS.map((s,k)=>'<a class="btn btn-ghost" href="#step-'+s.id+'" title="'+s.name+'" style="display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 0;flex:1;min-width:0;'+(k==S.step?'outline:2px solid #3b82f6':'')+'">'+(k+1)+'</a>').join('');{var _bb=document.getElementById('btnBack'); if(_bb)_bb.style.visibility='visible'}}})();
 function routeStepHash(){const h=(location.hash||'').slice(1);const i=STEPS.findIndex(s=>h==='step-'+s.id);if(i<0)return;if(document.getElementById('wizard').style.display!=='block'){S.step=i;startWizard()}else if(S.step!==i){S.step=i;save();renderStep();scrollTo({top:0})}}
 window.addEventListener('hashchange',routeStepHash);
 routeStepHash();
@@ -2437,6 +2442,38 @@ html[data-sams-scheme=mid] .cv-note-warn{background:rgba(251,191,36,.13);border-
 html[data-sams-scheme=light] .cv-note{color:#4d5568}
 html[data-sams-scheme=light] .cv-dim{color:#5c6678}
 html[data-sams-scheme=light] .cv-prog-text{color:#4d5568}
+
+/* step header: counter + step name on one baseline, back control opposite */
+.steps-lbl{align-items:center;gap:10px;font-size:12px}
+.steps-now{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
+.steps-now #pstep{font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+.steps-now #pname{color:var(--mut);position:relative;padding-inline-start:10px}
+.steps-now #pname::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:1px;height:11px;transform:translateY(-50%);background:var(--line2)}
+.step-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:11px;
+  border:1px solid var(--line2);background:rgba(126,140,168,.09);color:var(--txt);
+  font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;flex:none;
+  transition:transform .16s var(--ease),background-color .16s var(--ease),border-color .16s var(--ease),opacity .16s var(--ease)}
+.step-back i{font-size:11px;opacity:.9}
+.step-back:hover{background:rgba(126,140,168,.16);border-color:rgba(126,140,168,.4)}
+.step-back:active{transform:scale(.97)}
+.step-back[disabled]{opacity:.38;cursor:default;pointer-events:none}
+html[data-sams-scheme=light] .step-back{background:#fff;border-color:rgba(126,140,168,.36);color:#2b3444}
+html[data-sams-scheme=light] .step-back:hover{background:#f7f4e9;border-color:rgba(126,140,168,.5)}
+html[data-sams-scheme=mid] .step-back{background:rgba(240,180,150,.1);border-color:rgba(240,180,150,.28);color:#ffe3cf}
+
+/* the family strip, on this page's type scale */
+body .iua-top{font-family:'Cairo',system-ui,sans-serif!important;font-size:12px!important;color:var(--mut)!important;
+  padding:6px 16px!important;gap:10px!important;border-bottom:1px solid var(--line)!important}
+body .iua-top .iua-brand{gap:7px!important}
+body .iua-top .iua-brand img{height:18px!important;width:auto!important;opacity:.95}
+body .iua-top .iua-brand span{font-size:12px!important;font-weight:800!important;letter-spacing:.2px;color:var(--txt)!important}
+body .iua-top .iua-links{gap:12px!important;font-size:11.5px!important}
+body .iua-top .iua-links a,body .iua-top .iua-top a{font-size:11.5px!important;font-weight:700!important;color:var(--mut)!important}
+body .iua-top a:hover{color:var(--brand2)!important}
+
+/* the sticky step bar must never sit on top of a field */
+#wizard{padding-bottom:86px}
+.inp,textarea.inp,select.inp{scroll-margin-block:96px}
 </style>
 <script src="cvcore.js"></script>
 <script src="cvexport.js"></script>
@@ -2485,6 +2522,22 @@ html[data-sams-scheme=light] .cv-prog-text{color:#4d5568}
   });
   mark();
   setTimeout(mark,300);
+})();
+</script>
+
+<script>
+/* back control in the step header + browser back steps inside the form */
+(function(){
+  window.syncStepBack=function(){
+    var b=document.getElementById('stepBack'); if(!b) return;
+    var S=window.CV&&window.CV.S; if(!S) return;
+    var first=S.step===0;
+    b.disabled=first;
+    b.setAttribute('aria-disabled', first?'true':'false');
+    b.title = first ? 'إنت في أول خطوة' : 'ارجع للخطوة اللي قبلها';
+  };
+  document.addEventListener('DOMContentLoaded', function(){ if(window.syncStepBack) window.syncStepBack(); });
+  setTimeout(function(){ if(window.syncStepBack) window.syncStepBack(); },400);
 })();
 </script>
 </body>

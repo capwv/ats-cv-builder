@@ -113,6 +113,16 @@
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
   }
+  /* RTL text that ends in a Latin/number/neutral character gets a right-to-left
+     mark, so a trailing full stop stays at the end of the line instead of
+     jumping to its start in the Arabic sheet and the exported PDF. */
+  function escR(s, rtl) {
+    var t = String(s == null ? '' : s);
+    if (rtl && /[0-9A-Za-z%\)\]}"'.\-\u2013\u2014\/:]$/.test(t.replace(/\s+$/, ''))) {
+      t = t.replace(/\s+$/, '') + '\u200F';
+    }
+    return esc(t);
+  }
   function monthToLang(v, lang) {
     var s = String(v || '');
     if (lang !== 'ar') return s;
@@ -267,10 +277,10 @@
   }
 
   // "label: value" keeps the label in the sheet language and lets the value pick its own direction
-  function labelValue(text) {
+  function labelValue(text, rtl) {
     var m = String(text).match(/^([^:：]{1,24})[:：]\s*(.+)$/);
-    if (!m) return esc(text);
-    return '<span class="cv-lbl">' + esc(m[1]) + ':</span> <span dir="auto">' + esc(m[2]) + '</span>';
+    if (!m) return escR(text, rtl);
+    return '<span class="cv-lbl">' + esc(m[1]) + ':</span> <span dir="auto">' + escR(m[2], rtl) + '</span>';
   }
 
   /* ---------------- HTML ---------------- */
@@ -279,16 +289,16 @@
     var rtl = lang === 'ar';
     var h = ['<div id="cvSheet" class="' + (rtl ? 'cv-ar' : 'cv-en') + '"' + (rtl ? ' dir="rtl" lang="ar"' : ' dir="ltr" lang="en"') + '>'];
     blocks.forEach(function (b) {
-      if (b.type === 'name') h.push('<h1>' + esc(b.text) + '</h1>');
-      else if (b.type === 'contact') h.push('<div class="cv-contact">' + b.parts.map(esc).join(' | ') + '</div>');
-      else if (b.type === 'section') h.push('<h2>' + esc(b.text) + '</h2>');
-      else if (b.type === 'para') h.push('<p>' + labelValue(b.text) + '</p>');
+      if (b.type === 'name') h.push('<h1>' + escR(b.text, rtl) + '</h1>');
+      else if (b.type === 'contact') h.push('<div class="cv-contact">' + b.parts.map(function (x) { return escR(x, rtl); }).join(' | ') + '</div>');
+      else if (b.type === 'section') h.push('<h2>' + escR(b.text, rtl) + '</h2>');
+      else if (b.type === 'para') h.push('<p>' + labelValue(b.text, rtl) + '</p>');
       else if (b.type === 'entry') {
         h.push('<div class="cv-item">');
-        h.push('<div class="cv-row"><span class="cv-bold">' + esc(b.left) + '</span>' + (b.right ? '<span>' + esc(b.right) + '</span>' : '') + '</div>');
-        if (b.sub) h.push('<div class="cv-it">' + esc(b.sub) + '</div>');
-        if (b.bullets && b.bullets.length) h.push('<ul>' + b.bullets.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>');
-        (b.extras || []).forEach(function (x) { h.push('<div class="cv-extra">' + labelValue(x) + '</div>'); });
+        h.push('<div class="cv-row"><span class="cv-bold">' + escR(b.left, rtl) + '</span>' + (b.right ? '<span>' + escR(b.right, rtl) + '</span>' : '') + '</div>');
+        if (b.sub) h.push('<div class="cv-it">' + escR(b.sub, rtl) + '</div>');
+        if (b.bullets && b.bullets.length) h.push('<ul>' + b.bullets.map(function (x) { return '<li>' + escR(x, rtl) + '</li>'; }).join('') + '</ul>');
+        (b.extras || []).forEach(function (x) { h.push('<div class="cv-extra">' + labelValue(x, rtl) + '</div>'); });
         h.push('</div>');
       }
     });
