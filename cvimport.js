@@ -335,6 +335,9 @@
     };
     try {
       setText({ phase: 'read' });
+      /* binary .doc (Word 97-2003) is not readable here: say so, instead of
+         letting it fall through to "this does not look like a CV" */
+      if (/\.doc$/i.test(String(file.name || ''))) throw new Error('doc');
       var source = await extractText(file, setText);
       setText({ phase: 'parse' });
       var text = CV.normText(source.text || '');
@@ -364,6 +367,7 @@
         pages: 'الملف فيه أكتر من 12 صفحة. اختار أول صفحتين بس أو نسخة أقصر.',
         empty: 'مفيش نص مقروء في الملف. لو صورة مش واضحة، صوّرها بإضاءة أحسن وجرّب تاني — أو كمّل البيانات بنفسك.',
         notcv: 'الملف ده مش باين إنه سيرة ذاتية (مفيش أقسام تعليم/خبرة/مهارات). لو هو فعلاً CV، جرّب نسخة أوضح أو ابدأ من الفورم.',
+        doc: 'ملف Word القديم (doc) مش مدعوم — افتحه في Word واحفظه بصيغة docx، أو اعمله PDF، وارفعه تاني.',
         image: 'الصورة مش قابلة للقراءة. جرّب صورة تانية أوضح.',
         'lib:./vendor/tesseract.min.js': 'قارئ الصور مش اتحمّل. اتأكد من النت وجرّب تاني.',
         'lib:tesseract': 'قارئ الصور مش اتحمّل. اتأكد من النت وجرّب تاني.'
