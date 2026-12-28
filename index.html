@@ -1296,17 +1296,18 @@ RENDER.edu = () => `
   <span class="step-ico"><i class="fa-solid fa-graduation-cap"></i></span>
   <div class="step-title">تعليمك</div>
   <p class="step-hint">قسم التعليم إجباري في أي CV طالب، والـ ATS بيدور عليه بالاسم.</p>
-  <div class="lbl">الجامعة *</div>
+  <div class="lbl">اختار جامعتك *</div>
   <div class="chips" id="uniChips">
     ${UNIS.map(u=>`<button class="chip ${S.edu.uni===u?'on':''}" data-v="${u}">${u}</button>`).join('')}
     <button class="chip ${S.edu.uni==='__other'?'on':''}" data-v="__other">جامعة تانية</button>
   </div>
+  <p class="step-hint" id="uniNextNote" style="display:none;margin-top:8px"><i class="fa-solid fa-arrow-down"></i> تمام — دلوقتي اكتب <b>اسم الكلية</b> تحت. الكلية حاجة تانية غير الجامعة.</p>
   <div id="uniOtherWrap" style="display:${S.edu.uni==='__other'?'block':'none'}">
     <input id="e_unio" class="inp en" style="margin-top:8px" placeholder="اسم الجامعة بالإنجليزي" value="${esc(S.edu.uniOther)}">
   </div>
-  <label class="lbl" for="e_fac">الكلية / المعهد *</label>
+  <label class="lbl" for="e_fac">الكلية / المعهد جوه الجامعة *</label>
   <input id="e_fac" class="inp en" placeholder="e.g. Faculty of Computers and Information" value="${esc(S.edu.faculty)}">
-  <div class="err" id="e_fac_e" data-for="e_fac">اكتب اسم الكلية بالإنجليزي</div>
+  <div class="err" id="e_fac_e" data-for="e_fac">اكتب اسم الكلية جوه الجامعة (مش اسم الجامعة نفسها)</div>
   <div class="lbl">اختار تخصصك <small>(أكاديمية السادات، أو اكتبه تحت)</small></div>
   <div class="chips" id="majChips"></div>
   <label class="lbl" for="e_major">التخصص *</label>
@@ -1337,7 +1338,24 @@ BIND.edu = () => {
     S.edu.uni=ch.dataset.v; save();
     document.querySelectorAll('#uniChips .chip').forEach(c=>c.classList.toggle('on',c===ch));
     document.getElementById('uniOtherWrap').style.display = S.edu.uni==='__other'?'block':'none';
+    /* picking a university is not the same question as naming the faculty:
+       say so on the spot and put the caret where the next answer goes */
+    const note=document.getElementById('uniNextNote');
+    const fac=document.getElementById('e_fac');
+    const other=document.getElementById('e_unio');
+    const facEmpty=!(fac && fac.value.trim());
+    if(note) note.style.display = facEmpty ? 'block' : 'none';
+    const target = (S.edu.uni==='__other' && other) ? other : (facEmpty ? fac : null);
+    if(target){
+      const anchor=(note && note.style.display==='block')?note:target;
+      try{ anchor.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
+      try{ target.focus({preventScroll:true}); }catch(e){ try{ target.focus(); }catch(_){} }
+    }
   }));
+  (function(){
+    const fac=document.getElementById('e_fac'), note=document.getElementById('uniNextNote');
+    if(fac && note) fac.addEventListener('input',function(){ if(fac.value.trim()) note.style.display='none'; });
+  })();
   document.querySelectorAll('#degChips .chip').forEach(ch=>ch.addEventListener('click',()=>{
     S.edu.degree=ch.dataset.v; save();
     document.querySelectorAll('#degChips .chip').forEach(c=>c.classList.toggle('on',c===ch));
