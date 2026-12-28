@@ -1303,7 +1303,7 @@ RENDER.edu = () => `
   <div id="uniOtherWrap" style="display:${S.edu.uni==='__other'?'block':'none'}">
     <input id="e_unio" class="inp en" style="margin-top:8px" placeholder="اسم الجامعة بالإنجليزي" value="${esc(S.edu.uniOther)}">
   </div>
-  <label class="lbl" for="e_fac">الكلية / المعهد جوه الجامعة *</label>
+  <label class="lbl" for="e_fac">الكلية / المعهد جوه الجامعة <small>(اختياري)</small></label>
   <input id="e_fac" class="inp en" placeholder="e.g. Faculty of Computers and Information" value="${esc(S.edu.faculty)}">
   <div class="err" id="e_fac_e" data-for="e_fac">اكتب اسم الكلية جوه الجامعة (مش اسم الجامعة نفسها)</div>
   <div class="lbl">اختار تخصصك <small>(أكاديمية السادات، أو اكتبه تحت)</small></div>
@@ -2111,7 +2111,6 @@ function validateStep(){
     ok = showErr('e_status', !S.status) && ok;
   }
   if(id==='edu'){
-    ok = showErr('e_fac_e', !S.edu.faculty.trim()) && ok;
     ok = showErr('e_major_e', !S.edu.major.trim()) && ok;
     const s=String(S.edu.start).trim(), e=String(S.edu.end).trim();
     ok = showErr('e_years', !(/^\d{4}$/.test(s) && /^\d{4}$/.test(e) && Number(s)>=1990 && Number(s)<=2030 && Number(e)>=Number(s) && Number(e)<=2035)) && ok;
