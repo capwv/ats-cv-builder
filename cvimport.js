@@ -51,7 +51,14 @@
   async function extractPdf(file, onProgress) {
     var pdfjs = await getPdfjs();
     var data = new Uint8Array(await file.arrayBuffer());
-    var doc = await pdfjs.getDocument({ data: data, isEvalSupported: false }).promise;
+    var doc;
+    try {
+      doc = await pdfjs.getDocument({ data: data, isEvalSupported: false }).promise;
+    } catch (e) {
+      /* a password-protected PDF is not a broken file: say which it is */
+      if (e && (e.name === 'PasswordException' || e.code === 1 || /password/i.test(String(e.message || '')))) throw new Error('password');
+      throw e;
+    }
     if (doc.numPages > 12) throw new Error('pages');
     var lines = [], textLen = 0;
     for (var p = 1; p <= doc.numPages; p++) {
@@ -365,6 +372,7 @@
         size: 'الملف أكبر من 25 ميجا. صغّره أو ابعته نسخة أصغر.',
         type: 'الملف ده مش من الأنواع اللي بنقراها. جرّب PDF أو Word (docx) أو صورة أو TXT.',
         pages: 'الملف فيه أكتر من 12 صفحة. اختار أول صفحتين بس أو نسخة أقصر.',
+        password: 'الملف ده محمي بكلمة سر. شيل الحماية (أو اعمله PDF جديد من غير كلمة سر) وارفعه تاني.',
         empty: 'مفيش نص مقروء في الملف. لو صورة مش واضحة، صوّرها بإضاءة أحسن وجرّب تاني — أو كمّل البيانات بنفسك.',
         notcv: 'الملف ده مش باين إنه سيرة ذاتية (مفيش أقسام تعليم/خبرة/مهارات). لو هو فعلاً CV، جرّب نسخة أوضح أو ابدأ من الفورم.',
         doc: 'ملف Word القديم (doc) مش مدعوم — افتحه في Word واحفظه بصيغة docx، أو اعمله PDF، وارفعه تاني.',
