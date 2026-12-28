@@ -2399,6 +2399,23 @@ body .iua-top a{min-height:32px!important;font-size:11.5px!important}
 
 #result .fix .chip{border-radius:10px;min-width:0;min-height:34px;padding:5px 12px;font-size:12px;flex:none;
   background:rgba(122,167,255,.12);border:1px solid rgba(122,167,255,.28);color:var(--brand2);font-weight:800}
+
+/* readable strength chips + small fix pills in every theme */
+.cv-chip-ok{font-size:12px;padding:5px 10px;border-radius:99px;background:rgba(52,211,153,.12);
+  border:1px solid rgba(52,211,153,.32);color:#7defbd;font-weight:700;line-height:1.5}
+html[data-sams-scheme=light] .cv-chip-ok{background:rgba(15,110,85,.09);border-color:rgba(15,110,85,.3);color:#0c5c46}
+html[data-sams-scheme=mid] .cv-chip-ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.38);color:#a9f3d0}
+html[data-sams-scheme=light] .kw-ok{background:rgba(15,110,85,.1);border-color:rgba(15,110,85,.32);color:#0c5c46}
+html[data-sams-scheme=light] #result .fix{background:#fbf7ea;border-color:rgba(126,140,168,.28)}
+html[data-sams-scheme=light] #result .fix .chip{background:rgba(47,77,137,.1);border-color:rgba(47,77,137,.28);color:#25406e}
+#result .fix .chip{min-width:0;min-height:34px;padding:6px 13px;border-radius:10px;font-size:12px;font-weight:800;flex:none;line-height:1.4}
+
+/* the family theme forces a pill radius on every .chip with !important — the
+   small edit button inside an issue row must stay a compact rounded rect */
+html[data-sams-scheme] #result .fix .chip{border-radius:10px!important;min-width:0!important;min-height:34px!important;
+  padding:6px 13px!important;font-size:12px!important;font-weight:800!important;line-height:1.4!important;flex:none}
+html[data-sams-scheme=light] #result .fix .chip{background:rgba(47,77,137,.1)!important;border-color:rgba(47,77,137,.3)!important;color:#25406e!important}
+html[data-sams-scheme=mid] #result .fix .chip{background:rgba(240,180,150,.12)!important;border-color:rgba(240,180,150,.3)!important;color:#ffe3cf!important}
 </style>
 <script src="cvcore.js"></script>
 <script src="cvexport.js"></script>
