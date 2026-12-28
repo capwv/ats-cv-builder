@@ -282,6 +282,7 @@
   /* ---------------- guided interview ---------------- */
   var QUESTIONS = [
     { key: 'contact', q: 'اسمك وإيميلك وموبايلك؟', hint: 'مثال: أحمد وائل عثمان · ahmed@example.com · 01012345678', ph: 'اكتبهم في سطر واحد' },
+    { key: 'status', q: 'إنت في أنهي مرحلة دلوقتي؟', hint: 'دوسة واحدة — ده اللي بيحدد افتتاحية النبذة والسكور.', chips: true },
     { key: 'edu', q: 'جامعتك وتخصصك وسنة التخرج؟', hint: 'مثال: أكاديمية السادات، نظم معلومات إدارية، 2023 إلى 2027', ph: 'اكتب جامعتك وتخصصك' },
     { key: 'exp', q: 'آخر خبرة أو تدريب عملته؟', hint: 'اكتب المسمى والجهة والمدة، وبعدهم اللي عملته — كل حاجة في سطر. سيبها فاضية لو مفيش.', ph: 'مثال: متدرب تحليل بيانات في بنك مصر، يوليو 2025 إلى سبتمبر 2025، بنيت لوحات معلومات وقللت وقت التقرير 30%' },
     { key: 'proj', q: 'مشروع واحد تفتخر بيه؟', hint: 'اسم المشروع وإيه اللي عمله — ولو ليه لينك حطه.', ph: 'مثال: منصة سامز كومباس، تطبيق بيرشد الطلاب للتخصص، استخدمه 500 طالب' },
@@ -306,21 +307,51 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function statusOptions() {
+    try { if (typeof STATUS_OPTS !== 'undefined' && STATUS_OPTS.length) return STATUS_OPTS; } catch (e) {}
+    return [{ v: 'student1', t: 'طالب سنة أولى أو تانية' }, { v: 'student3', t: 'طالب سنة تالتة أو رابعة' },
+      { v: 'fresh', t: 'خريج جديد (لسه متخرج)' }, { v: 'internship', t: 'بدور على إنترنشيب' },
+      { v: 'switch', t: 'بشتغل وعايز أحسن' }];
+  }
+
   function renderQuestion() {
     var q = QUESTIONS[interviewIdx];
     var r = document.getElementById('result');
+    var body;
+    if (q.chips) {
+      var cur = ST().status || '';
+      body = '<div class="chips" id="ivChips">' + statusOptions().map(function (o) {
+        return '<button type="button" class="chip' + (cur === o.v ? ' on' : '') + '" data-v="' + Ex.esc(o.v) + '" onclick="CVApp.pickStatus(\'' + Ex.esc(o.v) + '\')">' + Ex.esc(o.t) + '</button>';
+      }).join('') + '</div>';
+    } else {
+      body = '<textarea class="inp" id="ivAns" rows="' + (q.key === 'job' ? 8 : 4) + '" placeholder="' + Ex.esc(q.ph) + '">' + Ex.esc(interviewAnswers[q.key] || '') + '</textarea>';
+    }
     r.innerHTML = '<div class="card">' +
       '<div class="cv-dim" style="font-size:12px">سؤال ' + (interviewIdx + 1) + ' من ' + QUESTIONS.length + '</div>' +
       '<div class="step-title" style="font-size:19px;margin-top:6px">' + Ex.esc(q.q) + '</div>' +
       '<p class="step-hint">' + Ex.esc(q.hint) + '</p>' +
-      '<textarea class="inp" id="ivAns" rows="' + (q.key === 'job' ? 8 : 4) + '" placeholder="' + Ex.esc(q.ph) + '">' + Ex.esc(interviewAnswers[q.key] || '') + '</textarea>' +
+      body +
       '<div class="cv-actions">' +
-      '<button class="btn btn-primary" onclick="CVApp.answer()">' + (interviewIdx === QUESTIONS.length - 1 ? 'شوف الـCV' : 'التالي') + '</button>' +
+      (q.chips ? '' : '<button class="btn btn-primary" onclick="CVApp.answer()">' + (interviewIdx === QUESTIONS.length - 1 ? 'شوف الـCV' : 'التالي') + '</button>') +
       '<button class="btn btn-ghost" onclick="CVApp.skip()">تخطي</button>' +
       '<button class="btn btn-ghost" onclick="CVApp.exitInterview()">الفورم العادي</button>' +
       '</div></div>';
     var ta = document.getElementById('ivAns');
     if (ta) { ta.focus(); }
+  }
+
+  /* the status question is one tap on chips: it writes the same field the
+     «وضعك الحالي» step writes, then moves on by itself */
+  function pickStatus(v) {
+    var s = ST();
+    s.status = v;
+    interviewAnswers.status = v;
+    save();
+    document.querySelectorAll('#ivChips .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.v === v); });
+    setTimeout(function () {
+      if (interviewIdx < QUESTIONS.length - 1) { interviewIdx++; renderQuestion(); }
+      else { save(); renderResult(); }
+    }, 240);
   }
 
   function parseAnswer(key, text) {
@@ -438,7 +469,7 @@
 
   window.CVApp = {
     setLang: setLang, saveAlt: saveAlt, printCV: printCV, printDoc: printDoc, downloadDOCX: downloadDOCX, downloadTXT: downloadTXT,
-    startInterview: startInterview, answer: answer, skip: skip, exitInterview: exitInterview,
+    startInterview: startInterview, answer: answer, skip: skip, exitInterview: exitInterview, pickStatus: pickStatus,
     renderResult: renderResult, blocks: blocks, cvHTML: cvHTML, cvTXT: cvTXT, scriptIssues: scriptIssues,
     arabicSummary: arabicSummary, summaryFor: summaryFor
   };
