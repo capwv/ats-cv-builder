@@ -101,9 +101,9 @@
     var parts = [];
     parts.push('<div class="card score-wrap">' +
       '<div class="step-title">تقييم الـCV — زي ما الـHR بيقراه</div>' +
-      '<div class="gauge"><svg width="190" height="190">' +
-      '<circle cx="95" cy="95" r="80" fill="none" stroke="#101c38" stroke-width="14"/>' +
-      '<circle cx="95" cy="95" r="80" fill="none" stroke="' + color + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + (circ * (1 - rev.pct / 100)) + '"/>' +
+      '<div class="gauge"><svg width="150" height="150" viewBox="0 0 190 190">' +
+      '<circle cx="95" cy="95" r="80" fill="none" stroke="#101c38" stroke-width="13"/>' +
+      '<circle cx="95" cy="95" r="80" fill="none" stroke="' + color + '" stroke-width="13" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + (circ * (1 - rev.pct / 100)) + '"/>' +
       '</svg><div class="num"><div class="rng" style="color:' + color + '">' + rev.lo + '–' + rev.hi + '</div><div class="of">من 100 · تقدير</div></div></div>' +
       '<div class="score-verdict">' + verdict + '</div>' +
       '<div class="cv-dim" style="font-size:12px;margin-top:8px">الـCV ده ' + rev.words + ' كلمة · ' + rev.bulletCount + ' نقطة إنجاز · نسخة ' + langName + '</div>' +
@@ -112,8 +112,9 @@
       '</div>');
 
     if (rev.strengths.length) {
-      parts.push('<div class="card"><div class="step-title" style="font-size:17px">اللي شغال كويس</div>' +
-        rev.strengths.map(function (x) { return '<div class="fix fix-ok"><i class="fa-solid fa-check"></i><span>' + Ex.esc(x) + '</span></div>'; }).join('') + '</div>');
+      parts.push('<div class="card"><div class="step-title" style="font-size:16px">اللي شغال كويس</div>' +
+        '<div class="cv-chips" style="margin-top:8px">' +
+        rev.strengths.map(function (x) { return '<span class="cv-chip-ok">✓ ' + Ex.esc(x) + '</span>'; }).join('') + '</div></div>');
     }
 
     if (rev.missing.length) {
@@ -162,9 +163,9 @@
         }).join('') +
         '<button class="chip" onclick="CVApp.saveAlt()">احفظ اللي كتبته</button></div>' : '') +
       '<div class="cv-export">' +
-      '<button class="btn btn-gold" onclick="CVApp.printCV()"><i class="fa-solid fa-file-pdf"></i> PDF / اطبع</button>' +
-      '<button class="btn btn-ghost" onclick="CVApp.downloadDOCX()"><i class="fa-solid fa-file-word"></i> Word (.docx)</button>' +
-      '<button class="btn btn-ghost" onclick="CVApp.downloadTXT()"><i class="fa-solid fa-file-lines"></i> نص للأجهزة (ATS)</button>' +
+      '<button class="btn btn-gold" onclick="CVApp.printCV()"><i class="fa-solid fa-file-pdf"></i> PDF</button>' +
+      '<button class="btn btn-ghost" onclick="CVApp.downloadDOCX()"><i class="fa-solid fa-file-word"></i> Word</button>' +
+      '<button class="btn btn-ghost" onclick="CVApp.downloadTXT()"><i class="fa-solid fa-file-lines"></i> نص (ATS)</button>' +
       '</div>' +
       '<p class="step-hint">الـWord بيتفتح في Word وGoogle Docs ويتعدل عادي. النص العادي بيعدي على أنظمة الفرز اللي بتقرا نص بس.</p>' +
       '<button class="addbtn" style="margin-top:10px" onclick="goEdit()"><i class="fa-solid fa-pen"></i> عدّل أي حاجة</button>' +
@@ -415,20 +416,6 @@
 
   /* ---------------- wiring ---------------- */
   function boot() {
-    var hero = document.getElementById('hero');
-    if (hero && !document.getElementById('ivStart')) {
-      var cta = hero.querySelector('.cta');
-      if (cta) {
-        var btn = document.createElement('button');
-        btn.id = 'ivStart';
-        btn.className = 'cta';
-        btn.style.marginTop = '10px';
-        btn.style.background = 'linear-gradient(120deg,#0ea5e9,#6366f1)';
-        btn.innerHTML = '<i class="fa-solid fa-comments"></i> جاوب ٨ أسئلة وأنا أعملك الـCV';
-        btn.addEventListener('click', startInterview);
-        cta.parentNode.insertBefore(btn, cta.nextSibling);
-      }
-    }
     if (window.CVImport) {
       window.CVImport.init({
         getState: ST,

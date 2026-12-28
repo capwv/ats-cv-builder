@@ -204,10 +204,13 @@
 
   function fieldRow(path, label, value, level, note) {
     var lv = level || (value ? 'med' : 'none');
-    var labelText = { high: 'مقروء', med: 'راجعه', low: 'راجعه', none: 'مش لاقيناه' }[lv] || 'راجعه';
-    return '<div class="cv-f" data-path="' + path + '">' +
-      '<label class="lbl" for="cvi_' + path.replace(/[.\s]/g, '_') + '">' + label + ' ' + badge(lv, labelText) + '</label>' +
-      '<input class="inp" id="cvi_' + path.replace(/[.\s]/g, '_') + '" data-cvpath="' + path + '" value="' + CVExport.esc(value || '') + '"' + (note ? ' placeholder="' + CVExport.esc(note) + '"' : '') + '>' +
+    var id = 'cvi_' + path.replace(/[.\s]/g, '_');
+    var tag = lv === 'high'
+      ? '<span class="cv-ok-dot" title="مقروء من الملف">✓</span>'
+      : badge(lv, lv === 'none' ? 'ناقص' : 'راجعه');
+    return '<div class="cv-f" data-path="' + path + '" data-lv="' + lv + '">' +
+      '<div class="cv-f-top"><label class="lbl" for="' + id + '">' + label + '</label>' + tag + '</div>' +
+      '<input class="inp" id="' + id + '" data-cvpath="' + path + '" value="' + CVExport.esc(value || '') + '"' + (note ? ' placeholder="' + CVExport.esc(note) + '"' : '') + '>' +
       '</div>';
   }
 
@@ -235,13 +238,14 @@
       parts.push('<p class="cv-note">مفيش خبرات ولا مشاريع اتقريت من الملف. هتلاقي نص الملف كامل تحت، وتقدر تضيفهم من خطوات «الخبرة» و«المشاريع».</p>');
     }
 
-    parts.push('<div class="cv-grid">');
+    parts.push('<div class="cv-group-title">بياناتك</div><div class="cv-grid">');
     parts.push(fieldRow('contact.name', 'الاسم', c.name, parse.confidence.name));
     parts.push(fieldRow('contact.email', 'الإيميل', c.email, parse.confidence.email));
     parts.push(fieldRow('contact.phone', 'الموبايل', c.phone, parse.confidence.phone));
     parts.push(fieldRow('contact.city', 'المدينة', c.city, parse.confidence.city));
     parts.push(fieldRow('contact.linkedin', 'LinkedIn', c.linkedin, parse.confidence.linkedin));
     parts.push(fieldRow('contact.github', 'GitHub', c.github, parse.confidence.github));
+    parts.push('</div><div class="cv-group-title">التعليم</div><div class="cv-grid">');
     parts.push(fieldRow('edu.uni', 'الجامعة', e.uni, parse.confidence.uni));
     parts.push(fieldRow('edu.major', 'التخصص', e.major, parse.confidence.major));
     parts.push(fieldRow('edu.start', 'سنة البداية', e.start, parse.confidence.years));
