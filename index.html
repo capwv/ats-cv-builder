@@ -899,7 +899,14 @@ html[data-sams-scheme="light"] a.social{background:#8A5E12!important;background-
 html[data-sams-scheme="light"] .btn.btn-ghost{color:#2b3444!important}
 html[data-sams-scheme="mid"] .btn.btn-ghost{color:#f6eef5!important}
 html[data-sams-scheme="light"] .btn.btn-ghost:hover{color:#1e232d!important;border-color:#3b82f6!important}
-html[data-sams-scheme="mid"] .btn.btn-ghost:hover{color:#ffffff!important;border-color:#3b82f6!important}</style>
+html[data-sams-scheme="mid"] .btn.btn-ghost:hover{color:#ffffff!important;border-color:#3b82f6!important}
+/* interview / status chips: even rows on a phone — two columns, and an odd
+   last chip takes the whole row instead of leaving a gap beside it */
+@media (max-width:520px){
+  #ivChips,#stChips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #ivChips .chip,#stChips .chip{width:100%;justify-content:center;text-align:center;white-space:nowrap;padding-inline:8px;font-size:12.5px}
+  #ivChips .chip:last-child:nth-child(odd),#stChips .chip:last-child:nth-child(odd){grid-column:1 / -1}
+}</style>
 <style data-sams-light-fix>/* light-mode readability */
 /* ats-cv-builder — light-mode readability fixes (daylight only) */
 html[data-sams-scheme=light] body button#analyzeBtn.cta{background:#8a5e12!important;color:#fffdf7!important;border-color:#8a5e12!important}
