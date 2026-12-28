@@ -911,7 +911,16 @@ html[data-sams-scheme="mid"] .btn.btn-ghost:hover{color:#ffffff!important;border
      outline buttons share the row below it, so neither label breaks */
   .iv-actions .btn-primary{flex:1 1 100%}
   .iv-actions .btn-ghost{flex:1 1 calc(50% - 4px);min-width:0;white-space:nowrap;padding-inline:8px;font-size:13.5px}
-}</style>
+}
+/* experience cards: a finished entry folds to one line */
+.rcard-mini{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
+.rcard-mini .mini-title{font-weight:800;font-size:14px;line-height:1.35}
+.rcard-mini .mini-sub{font-size:12px;color:var(--mut);margin-top:2px}
+.rcard-mini .mini-actions{display:flex;align-items:center;gap:6px;flex:none}
+.mini-btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--txt);font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center}
+.mini-btn:active{transform:scale(.97)}
+/* summary previews: two lines each, so the three fit closer together */
+.sum-prev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}</style>
 <style data-sams-light-fix>/* light-mode readability */
 /* ats-cv-builder — light-mode readability fixes (daylight only) */
 html[data-sams-scheme=light] body button#analyzeBtn.cta{background:#8a5e12!important;color:#fffdf7!important;border-color:#8a5e12!important}
@@ -1181,6 +1190,7 @@ function resumeWizard(){ startWizard(); }
 function prevStep(){ if(S.step>0){ S.step--; save(); renderStep(); window.scrollTo({top:0,behavior:'smooth'});} }
 function nextStep(){
   if(!validateStep()) return;
+  if(Array.isArray(S.exps)) S.exps.forEach(x=>{ if(String(x.role||'').trim() && String(x.org||'').trim()) x.open=false; });
   if(S.step < STEPS.length-1){ S.step++; save(); renderStep(); window.scrollTo({top:0,behavior:'smooth'}); }
   else { finish(); }
 }
@@ -1337,6 +1347,8 @@ BIND.edu = () => {
   bindInp('e_start',S.edu,'start'); bindInp('e_end',S.edu,'end'); bindInp('e_gpa',S.edu,'gpa'); bindInp('e_courses',S.edu,'courses');
 };
 
+function openExp(i){ S.exps[i].open=true; save(); renderStep(); }
+function closeExp(i){ S.exps[i].open=false; save(); renderStep(); }
 function newExp(){ return {type:'internship',field:'cs',role:'',org:'',start:'',end:'',duties:[],tools:'',free:'',qType:'',qN:'',qWhat:''}; }
 RENDER.exp = () => `
 <div class="card">
@@ -1348,8 +1360,23 @@ RENDER.exp = () => `
 </div>`;
 function expCard(e,i){
   const F = FIELDS[e.field] || FIELDS.cs;
+  const done = !!(String(e.role||'').trim() && String(e.org||'').trim());
+  if(done && e.open!==true){
+    const span=[e.start,e.end].filter(Boolean).join(' – ');
+    return `<div class="rcard rcard-mini" data-i="${i}">
+      <div style="min-width:0">
+        <div class="mini-title">${esc(e.role)}</div>
+        <div class="mini-sub">${esc(e.org)}${span?' · '+esc(span):''}</div>
+      </div>
+      <div class="mini-actions">
+        <button class="mini-btn" onclick="openExp(${i})">تعديل</button>
+        <button class="rm" style="position:static" onclick="rmExp(${i})" title="امسح الخبرة" aria-label="امسح الخبرة دي"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`;
+  }
   return `<div class="rcard" data-i="${i}">
     <button class="rm" onclick="rmExp(${i})" title="امسح الخبرة" aria-label="امسح الخبرة دي"><i class="fa-solid fa-trash"></i></button>
+    ${done?`<button class="mini-btn" style="position:absolute;top:6px;inset-inline-start:6px" onclick="closeExp(${i})">اطوي</button>`:''}
     <div class="lbl">نوع الخبرة</div>
     <div class="chips">${EXP_TYPES.map(t=>`<button class="chip ${e.type===t.v?'on':''}" onclick="setExp(${i},'type','${t.v}',this)">${t.t}</button>`).join('')}</div>
     <div class="lbl">المجال</div>
@@ -1376,7 +1403,7 @@ function expCard(e,i){
     </div>
   </div>`;
 }
-function addExp(){ S.exps.push(newExp()); save(); document.getElementById('expList').innerHTML = S.exps.map((e,i)=>expCard(e,i)).join(''); }
+function addExp(){ const n=newExp(); n.open=true; S.exps.push(n); save(); document.getElementById('expList').innerHTML = S.exps.map((e,i)=>expCard(e,i)).join(''); }
 function rmExp(i){ S.exps.splice(i,1); save(); document.getElementById('expList').innerHTML = S.exps.map((e,i)=>expCard(e,i)).join(''); }
 function setExp(i,k,v,el){ if(k==='qType' && S.exps[i][k]===v) v=''; S.exps[i][k]=v; save();
   const grp = el.parentElement; grp.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el && !!v));
@@ -1434,10 +1461,14 @@ RENDER.skills = () => `
   <span class="step-ico"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
   <div class="step-title">مهاراتك</div>
   <p class="step-hint">الـ ATS بيدور على كلمات مفتاحية من المهارات. اختار <b>6 مهارات على الأقل</b> — بس اللي بتعرفها فعلًا، المقابلة هتكشفك.</p>
+  <input id="skillSearch" class="inp" type="search" placeholder="دوّر على مهارة… (مثال: SQL)" aria-label="ابحث في المهارات" oninput="filterSkills(this.value)">
   ${Object.keys(SKILL_CATS).map(cat=>`
+    <div class="skgroup">
     <div class="lbl">${cat}</div>
     <div class="chips">${SKILL_CATS[cat].map(s=>`<button class="chip ${S.skills.includes(s)?'on':''}" onclick="toggleSkill('${s.replace(/'/g,"\\'")}',this)">${s}</button>`).join('')}</div>
+    </div>
   `).join('')}
+  <p class="step-hint" id="skillNone" style="display:none">مفيش مهارة بالاسم ده في القائمة — اكتبها في «مهارات تانية» تحت.</p>
   <label class="lbl" for="sk_custom">مهارات تانية <small>(بالإنجليزي، افصل بفاصلة)</small></label>
   <input id="sk_custom" class="inp en" placeholder="AutoCAD, MATLAB" value="${esc(S.customSkills)}">
   <div class="lbl">اللغات ومستواها</div>
@@ -1455,6 +1486,22 @@ function langRow(l,i){
     <button class="rm" style="position:static" onclick="rmLang(${i})" title="امسح اللغة" aria-label="امسح اللغة دي"><i class="fa-solid fa-trash"></i></button>
   </div>`;
 }
+function filterSkills(q){
+  q=String(q||'').trim().toLowerCase();
+  let any=false;
+  document.querySelectorAll('#wizard .skgroup').forEach(g=>{
+    let hitGroup=false;
+    g.querySelectorAll('.chip').forEach(c=>{
+      const hit=!q||c.textContent.toLowerCase().indexOf(q)>=0;
+      c.style.display=hit?'':'none';
+      if(hit) hitGroup=true;
+    });
+    g.style.display=hitGroup?'':'none';
+    if(hitGroup) any=true;
+  });
+  const none=document.getElementById('skillNone');
+  if(none) none.style.display=(q&&!any)?'block':'none';
+}
 function toggleSkill(s,el){ const ix=S.skills.indexOf(s); if(ix>=0)S.skills.splice(ix,1); else S.skills.push(s); save(); el.classList.toggle('on'); }
 function addLang(){ S.langs.push({lang:'German',level:'Basic'}); save(); document.getElementById('langList').innerHTML=S.langs.map((l,i)=>langRow(l,i)).join(''); }
 function rmLang(i){ S.langs.splice(i,1); save(); document.getElementById('langList').innerHTML=S.langs.map((l,i)=>langRow(l,i)).join(''); }
@@ -1464,7 +1511,11 @@ RENDER.certs = () => `
 <div class="card">
   <span class="step-ico"><i class="fa-solid fa-certificate"></i></span>
   <div class="step-title">شهاداتك</div>
-  <p class="step-hint">ارفع صورة الشهادة (سكرين شوت PNG أو JPG — <b>PDF مش مدعوم</b>، لو PDF صوّرها سكرين أو ضيفها يدوي تحت) والموقع <b>هيقراها لوحده</b> ويعرضلك اللي فهمه تراجعه وتعتمدها بنفسك. القراءة بتتم على جهازك بس والصور مش بتتخزن ولا بتتبعت لأي حتة، وأحسن نتايج مع الشهادات الإنجليزي.</p>
+  <p class="step-hint">اكتب شهاداتك تحت، أو ارفع صورة الشهادة والموقع <b>هيقراها لوحده</b> ويعرضلك اللي فهمه تراجعه وتعتمدها بنفسك. القراءة بتتم على جهازك بس والصور مش بتتخزن ولا بتتبعت لأي حتة، وأحسن نتايج مع الشهادات الإنجليزي.</p>
+  <div id="certPending"></div>
+  <div id="certList">${S.certs.map((c,i)=>certCard(c,i)).join('')}</div>
+  <button class="addbtn" onclick="addCertManual()"><i class="fa-solid fa-plus"></i> ضيف شهادة يدوي</button>
+  <div class="lbl" style="margin-top:14px">أو ارفع صورة الشهادة <small>(اختياري — PNG أو JPG، مش PDF)</small></div>
   <div class="drop" id="dropZone">
     <i class="fa-solid fa-cloud-arrow-up"></i>
     دوس هنا واختار صورة الشهادة
@@ -1473,9 +1524,6 @@ RENDER.certs = () => `
     <div class="ocr-prog" id="ocrProg"><i></i></div>
     <div class="ocr-status" id="ocrStatus"></div>
   </div>
-  <div id="certPending"></div>
-  <div id="certList">${S.certs.map((c,i)=>certCard(c,i)).join('')}</div>
-  <button class="addbtn" onclick="addCertManual()"><i class="fa-solid fa-plus"></i> ضيف شهادة يدوي</button>
 </div>`;
 function certCard(c,i){
   return `<div class="rcard">
@@ -1671,7 +1719,7 @@ RENDER.summary = () => {
     ${SUMMARY_STYLES.map(st=>`
       <button class="chip ${S.summaryStyle===st.v?'on':''}" data-v="${st.v}" style="text-align:start">
         <div style="font-weight:900">${st.t} <small style="color:var(--mut);font-weight:600">— ${st.d}</small></div>
-        <div dir="ltr" style="text-align:left;font-size:12.5px;color:var(--mut);margin-top:6px;font-weight:400;line-height:1.6">${esc(opts[st.v])}</div>
+        <div class="sum-prev" dir="ltr" style="text-align:left;font-size:12.5px;color:var(--mut);margin-top:6px;font-weight:400;line-height:1.6">${esc(opts[st.v])}</div>
       </button>`).join('')}
   </div>
 </div>`;
