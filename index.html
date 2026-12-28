@@ -94,7 +94,8 @@ input,textarea,select{font-family:inherit}
 .btn-gold{background:linear-gradient(135deg,var(--gold),#0284c7);color:#052033}
 
 .rcard{border:1.5px solid var(--line2);border-radius:var(--r-md);padding:14px;margin:12px 0;background:#080f1f;position:relative}
-.rcard .rm{position:absolute;top:10px;inset-inline-end:10px;background:none;border:none;color:var(--bad);font-size:16px;padding:6px}
+.rcard .rm{position:absolute;top:4px;inset-inline-end:4px;background:none;border:none;color:var(--bad);font-size:16px;padding:6px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+.inp.is-bad,.is-bad .inp{border-color:var(--bad)!important;box-shadow:0 0 0 2px rgba(239,68,68,.16)!important}
 .addbtn{width:100%;border:1.5px dashed rgba(59,130,246,.45);background:rgba(59,130,246,.06);color:var(--brand2);border-radius:var(--r-md);padding:13px;font-weight:800;font-size:14.5px;margin-top:6px}
 
 .drop{border:2px dashed rgba(59,130,246,.4);border-radius:var(--r-md);padding:26px 14px;text-align:center;color:var(--mut);background:rgba(59,130,246,.04);font-size:14px}
@@ -1236,15 +1237,15 @@ RENDER.contact = () => `
   <p class="step-hint">دي أول حاجة الـ ATS بيدور عليها. الاسم والإيميل والموبايل <b>إجباري</b>، الباقي اختياري بس بيعلّي السكور.</p>
   <label class="lbl" for="c_name">اسمك (زي ما هيظهر في الـ CV) — عربي أو إنجليزي *</label>
   <input id="c_name" class="inp en" placeholder="e.g. Ahmed Wael" value="${esc(S.contact.name)}">
-  <div class="err" id="e_name">اكتب اسمك — عربي أو إنجليزي</div>
+  <div class="err" id="e_name" data-for="c_name">اكتب اسمك — عربي أو إنجليزي</div>
   <label class="lbl" for="c_email">الإيميل *</label>
   <input id="c_email" class="inp en" type="email" placeholder="name@gmail.com" value="${esc(S.contact.email)}">
-  <div class="err" id="e_email">اكتب إيميل صح</div>
+  <div class="err" id="e_email" data-for="c_email">اكتب إيميل صح</div>
   <div class="grid2">
     <div>
       <label class="lbl" for="c_phone">رقم الموبايل *</label>
       <input id="c_phone" class="inp en" type="tel" placeholder="01xxxxxxxxx" value="${esc(S.contact.phone)}">
-      <div class="err" id="e_phone">اكتب رقم موبايل صح</div>
+      <div class="err" id="e_phone" data-for="c_phone">اكتب رقم موبايل صح</div>
     </div>
     <div>
       <label class="lbl" for="c_city">المدينة</label>
@@ -1271,7 +1272,7 @@ RENDER.status = () => `
   <div class="chips-col" id="stChips">
     ${STATUS_OPTS.map(o=>`<button class="chip ${S.status===o.v?'on':''}" data-v="${o.v}">${o.t}</button>`).join('')}
   </div>
-  <div class="err" id="e_status">اختار وضعك الحالي</div>
+  <div class="err" id="e_status" data-for="stChips">اختار وضعك الحالي</div>
 </div>`;
 BIND.status = () => {
   document.querySelectorAll('#stChips .chip').forEach(ch=>ch.addEventListener('click',()=>{
@@ -1295,12 +1296,12 @@ RENDER.edu = () => `
   </div>
   <label class="lbl" for="e_fac">الكلية / المعهد *</label>
   <input id="e_fac" class="inp en" placeholder="e.g. Faculty of Computers and Information" value="${esc(S.edu.faculty)}">
-  <div class="err" id="e_fac_e">اكتب اسم الكلية بالإنجليزي</div>
+  <div class="err" id="e_fac_e" data-for="e_fac">اكتب اسم الكلية بالإنجليزي</div>
   <div class="lbl">اختار تخصصك <small>(أكاديمية السادات، أو اكتبه تحت)</small></div>
   <div class="chips" id="majChips"></div>
   <label class="lbl" for="e_major">التخصص *</label>
   <input id="e_major" class="inp en" placeholder="e.g. Management Information Systems" value="${esc(S.edu.major)}">
-  <div class="err" id="e_major_e">اكتب التخصص بالإنجليزي</div>
+  <div class="err" id="e_major_e" data-for="e_major">اكتب التخصص بالإنجليزي</div>
   <div class="lbl">الدرجة</div>
   <div class="chips" id="degChips">
     ${DEGREES.map(d=>`<button class="chip ${S.edu.degree===d.v?'on':''}" data-v="${d.v}">${d.t}</button>`).join('')}
@@ -1315,7 +1316,7 @@ RENDER.edu = () => `
       <input id="e_end" class="inp en" type="text" inputmode="numeric" placeholder="2027" value="${esc(S.edu.end)}">
     </div>
   </div>
-  <div class="err" id="e_years">اكتب سنين صح (البداية والتخرج)</div>
+  <div class="err" id="e_years" data-for="e_start">اكتب سنين صح (البداية والتخرج)</div>
   <label class="lbl" for="e_gpa">الـ GPA <small>(اختياري — لو 3.0 أو أكتر اكتبه، بيعلّي السكور)</small></label>
   <input id="e_gpa" class="inp en" placeholder="3.4 / 4.0" value="${esc(S.edu.gpa)}">
   <label class="lbl" for="e_courses">مواد مهمة خدتها ومرتبطة بالشغلانة <small>(اختياري، بالإنجليزي، افصل بفاصلة)</small></label>
@@ -1348,7 +1349,7 @@ RENDER.exp = () => `
 function expCard(e,i){
   const F = FIELDS[e.field] || FIELDS.cs;
   return `<div class="rcard" data-i="${i}">
-    <button class="rm" onclick="rmExp(${i})" title="امسح"><i class="fa-solid fa-trash"></i></button>
+    <button class="rm" onclick="rmExp(${i})" title="امسح الخبرة" aria-label="امسح الخبرة دي"><i class="fa-solid fa-trash"></i></button>
     <div class="lbl">نوع الخبرة</div>
     <div class="chips">${EXP_TYPES.map(t=>`<button class="chip ${e.type===t.v?'on':''}" onclick="setExp(${i},'type','${t.v}',this)">${t.t}</button>`).join('')}</div>
     <div class="lbl">المجال</div>
@@ -1396,7 +1397,7 @@ RENDER.proj = () => `
 function projCard(p,i){
   const F = FIELDS[p.field] || FIELDS.cs;
   return `<div class="rcard" data-i="${i}">
-    <button class="rm" onclick="rmProj(${i})" title="امسح"><i class="fa-solid fa-trash"></i></button>
+    <button class="rm" onclick="rmProj(${i})" title="امسح المشروع" aria-label="امسح المشروع ده"><i class="fa-solid fa-trash"></i></button>
     <div class="grid2">
       <div><label class="lbl" for="pj_name_${i}">اسم المشروع *</label><input id="pj_name_${i}" class="inp en" placeholder="e.g. Sales Dashboard" value="${esc(p.name)}" oninput="S.projs[${i}].name=this.value;save()"></div>
       <div><label class="lbl" for="pj_year_${i}">السنة</label><input id="pj_year_${i}" class="inp en" type="text" inputmode="numeric" placeholder="2025" value="${esc(p.year)}" oninput="S.projs[${i}].year=this.value;save()"></div>
@@ -1451,7 +1452,7 @@ function langRow(l,i){
     <select class="inp" style="flex:1;min-width:130px" aria-label="مستوى اللغة" onchange="S.langs[${i}].level=this.value;save()">
       ${LANG_LEVELS.map(x=>`<option value="${x.v}" ${l.level===x.v?'selected':''}>${x.t}</option>`).join('')}
     </select>
-    <button class="rm" style="position:static" onclick="rmLang(${i})"><i class="fa-solid fa-trash"></i></button>
+    <button class="rm" style="position:static" onclick="rmLang(${i})" title="امسح اللغة" aria-label="امسح اللغة دي"><i class="fa-solid fa-trash"></i></button>
   </div>`;
 }
 function toggleSkill(s,el){ const ix=S.skills.indexOf(s); if(ix>=0)S.skills.splice(ix,1); else S.skills.push(s); save(); el.classList.toggle('on'); }
@@ -1478,7 +1479,7 @@ RENDER.certs = () => `
 </div>`;
 function certCard(c,i){
   return `<div class="rcard">
-    <button class="rm" onclick="rmCert(${i})"><i class="fa-solid fa-trash"></i></button>
+    <button class="rm" onclick="rmCert(${i})" title="امسح الشهادة" aria-label="امسح الشهادة دي"><i class="fa-solid fa-trash"></i></button>
     ${c.source==='ocr'?'<span class="cert-tag">اتقرت أوتوماتيك</span>':''}
     <label class="lbl" for="ct_name_${i}">اسم الشهادة *</label>
     <input id="ct_name_${i}" class="inp en" value="${esc(c.name)}" placeholder="e.g. Google Data Analytics" oninput="S.certs[${i}].name=this.value;save()">
@@ -1952,9 +1953,57 @@ function resetAll(){
   localStorage.removeItem(LS_KEY); location.reload();
 }
 
-function showErr(id,bad){ const el=document.getElementById(id); if(el) el.style.display=bad?'block':'none'; return !bad; }
+let firstBadEl=null;
+function showErr(id,bad){
+  const el=document.getElementById(id);
+  if(el){
+    el.style.display=bad?'block':'none';
+    if(bad && !firstBadEl){
+      const f = el.getAttribute('data-for');
+      firstBadEl = (f && document.getElementById(f)) || el;
+    }
+  }
+  return !bad;
+}
+/* a field the toast-only rules complain about: mark it red and give it a line */
+function markBad(el,msg){
+  if(!el) return false;
+  el.classList.add('is-bad');
+  let err = el.nextElementSibling;
+  if(!err || !err.classList || !err.classList.contains('err')){
+    err = document.createElement('div');
+    err.className='err';
+    el.parentNode.insertBefore(err, el.nextSibling);
+  }
+  if(msg) err.textContent=msg;
+  err.style.display='block';
+  if(!firstBadEl) firstBadEl=el;
+  return false;
+}
+/* bring the first bad field, and its message, into view above the sticky bar */
+function revealFirstError(){
+  const el=firstBadEl;
+  if(!el) return;
+  const nav=document.getElementById('stepnav');
+  const navH=(nav && getComputedStyle(nav).display!=='none')?nav.getBoundingClientRect().height:0;
+  const vh=window.innerHeight-navH-16;
+  const r=el.getBoundingClientRect();
+  let top=r.top, bottom=r.bottom;
+  const m=el.nextElementSibling;
+  if(m && m.classList && m.classList.contains('err') && m.style.display!=='none'){
+    const mb=m.getBoundingClientRect().bottom;
+    if(mb>bottom) bottom=mb;
+  }
+  let delta=0;
+  if(bottom>vh) delta=bottom-vh;
+  if(top-delta<16) delta=top-16;
+  if(Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'auto'});
+  const focusEl = el.classList.contains('chips') ? el.querySelector('.chip') : el;
+  try{ (focusEl||el).focus({preventScroll:true}); }catch(e){ try{ (focusEl||el).focus(); }catch(_){} }
+}
 function validateStep(){
   normalizeDigits();
+  firstBadEl=null;
   const id = STEPS[S.step].id; let ok=true;
   if(id==='contact'){
     ok = showErr('e_name', !/^\p{L}[\p{L}\s.'’\-]{1,}$/u.test(S.contact.name.trim())) && ok;
@@ -1969,24 +2018,35 @@ function validateStep(){
     ok = showErr('e_major_e', !S.edu.major.trim()) && ok;
     const s=String(S.edu.start).trim(), e=String(S.edu.end).trim();
     ok = showErr('e_years', !(/^\d{4}$/.test(s) && /^\d{4}$/.test(e) && Number(s)>=1990 && Number(s)<=2030 && Number(e)>=Number(s) && Number(e)<=2035)) && ok;
-    if(ok && (!S.edu.uni || (S.edu.uni==='__other'&&!S.edu.uniOther.trim()))){ toast('اختار جامعتك واكتب اسمها لو اخترت جامعة تانية'); return false; }
+    if(ok && (!S.edu.uni || (S.edu.uni==='__other'&&!S.edu.uniOther.trim()))){
+      if(S.edu.uni==='__other') markBad(document.getElementById('e_unio'),'اكتب اسم الجامعة بالإنجليزي');
+      else markBad(document.getElementById('uniChips'),'اختار جامعتك من اللي فوق');
+      revealFirstError(); return false; }
   }
   if(id==='exp'){
     for(const x of S.exps){
-      if(!x.role.trim()||!x.org.trim()){ toast('كمّل المسمى والجهة لكل خبرة، أو امسح الكارت الفاضي'); return false; }
-      if(x.qType && !validQuant(x)){ toast('اكتب رقم موجب صحيح ومناسب للإنجاز، والعدد لازم يكون صحيح للأشخاص والمشاريع'); return false; }
+      if(!x.role.trim()||!x.org.trim()){ const i=S.exps.indexOf(x);
+        markBad(document.getElementById(!x.role.trim()?('ex_role_'+i):('ex_org_'+i)),'كمّل المسمى والجهة، أو امسح الكارت الفاضي');
+        revealFirstError(); return false; }
+      if(x.qType && !validQuant(x)){ const card=document.querySelector('#expList .rcard[data-i="'+S.exps.indexOf(x)+'"]');
+        markBad(card,'رقم الإنجاز لازم يكون عدد صحيح مناسب — أو شيله');
+        revealFirstError(); return false; }
     }
   }
   if(id==='proj'){
     for(const x of S.projs){
-      if(!x.name.trim()){ toast('اكتب اسم كل مشروع أو امسح الكارت الفاضي'); return false; }
-      if(x.year && !/^\d{4}$/.test(String(x.year).trim())){ toast('سنة المشروع لازم تكون 4 أرقام، أو سيبها فاضية'); return false; }
+      if(!x.name.trim()){ markBad(document.getElementById('pj_name_'+S.projs.indexOf(x)),'اكتب اسم المشروع أو امسح الكارت الفاضي');
+        revealFirstError(); return false; }
+      if(x.year && !/^\d{4}$/.test(String(x.year).trim())){ markBad(document.getElementById('pj_year_'+S.projs.indexOf(x)),'السنة 4 أرقام، أو سيبها فاضية');
+        revealFirstError(); return false; }
       if(x.qType && !validQuant(x)){ toast('اكتب رقم موجب صحيح ومناسب للإنجاز، والعدد لازم يكون صحيح للأشخاص والمشاريع'); return false; }
     }
   }
-  if(id==='certs' && S.certs.some(x=>!x.name.trim())){ toast('اكتب اسم كل شهادة أو امسح الكارت الفاضي'); return false; }
+  if(id==='certs' && S.certs.some(x=>!x.name.trim())){ const ci=S.certs.findIndex(x=>!x.name.trim());
+    markBad(document.getElementById('ct_name_'+ci),'اكتب اسم الشهادة أو امسح الكارت الفاضي');
+    revealFirstError(); return false; }
   if(id==='certs' && pendingCert){ toast('راجع الشهادة المقروءة واعتمدها أو تجاهلها الأول'); return false; }
-  if(!ok){ toast('كمّل الحقول اللي بالأحمر الأول'); }
+  if(!ok){ revealFirstError(); }
   return ok;
 }
 
