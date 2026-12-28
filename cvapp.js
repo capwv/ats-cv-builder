@@ -331,7 +331,7 @@
       '<div class="step-title" style="font-size:19px;margin-top:6px">' + Ex.esc(q.q) + '</div>' +
       '<p class="step-hint">' + Ex.esc(q.hint) + '</p>' +
       body +
-      '<div class="cv-actions">' +
+      '<div class="cv-actions iv-actions">' +
       (q.chips ? '' : '<button class="btn btn-primary" onclick="CVApp.answer()">' + (interviewIdx === QUESTIONS.length - 1 ? 'شوف الـCV' : 'التالي') + '</button>') +
       '<button class="btn btn-ghost" onclick="CVApp.skip()">تخطي</button>' +
       '<button class="btn btn-ghost" onclick="CVApp.exitInterview()">الفورم العادي</button>' +
