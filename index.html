@@ -2416,6 +2416,20 @@ html[data-sams-scheme] #result .fix .chip{border-radius:10px!important;min-width
   padding:6px 13px!important;font-size:12px!important;font-weight:800!important;line-height:1.4!important;flex:none}
 html[data-sams-scheme=light] #result .fix .chip{background:rgba(47,77,137,.1)!important;border-color:rgba(47,77,137,.3)!important;color:#25406e!important}
 html[data-sams-scheme=mid] #result .fix .chip{background:rgba(240,180,150,.12)!important;border-color:rgba(240,180,150,.3)!important;color:#ffe3cf!important}
+
+/* score caption: readable in every theme, secondary by size and weight */
+.gauge .of{font-size:10.5px!important;font-weight:600!important;letter-spacing:.1px;opacity:1!important;color:#aebbd2}
+html[data-sams-scheme=light] .gauge .of{color:#55607a}
+html[data-sams-scheme=mid] .gauge .of{color:#e2d2e4}
+
+/* light + sunset: cards and fields need to separate from the page */
+html[data-sams-scheme=light] .card{background:#fffdf7;border-color:rgba(126,140,168,.28)}
+html[data-sams-scheme=light] .inp,html[data-sams-scheme=light] textarea.inp,html[data-sams-scheme=light] select.inp{background:#fff;border-color:rgba(126,140,168,.42)}
+html[data-sams-scheme=light] .chip{background:#fff;border-color:rgba(126,140,168,.34)}
+html[data-sams-scheme=light] .fix{background:#fff;border-color:rgba(126,140,168,.26)}
+html[data-sams-scheme=light] .cv-drop{background:rgba(255,253,247,.7);border-color:rgba(126,140,168,.4)}
+html[data-sams-scheme=mid] .card{background:#3b3147;border-color:rgba(240,180,150,.18)}
+html[data-sams-scheme=mid] .inp,html[data-sams-scheme=mid] textarea.inp,html[data-sams-scheme=mid] select.inp{background:#332a3d;border-color:rgba(240,180,150,.24)}
 </style>
 <script src="cvcore.js"></script>
 <script src="cvexport.js"></script>
