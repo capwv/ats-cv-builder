@@ -201,7 +201,7 @@
 
   /* ---------------- exports ---------------- */
   function fileName(ext) {
-    var name = (ST().contact.name || 'CV').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '-');
+    var name = (ST().contact.name || 'CV').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/[^\x20-\x7E]+/g, '').replace(/\s+/g, '-').replace(/^-+|-+$/g, '');
     var l = lang() === 'ar' ? 'AR' : 'EN';
     return 'CV-' + (name || 'Sira') + '-' + l + '.' + ext;
   }

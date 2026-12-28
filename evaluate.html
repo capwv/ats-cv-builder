@@ -536,6 +536,32 @@ html[data-sams-scheme="light"] body{background-image:
 html[data-sams-scheme=light] body button#analyzeBtn.cta{background:#8a5e12!important;color:#fffdf7!important;border-color:#8a5e12!important}
 html[data-sams-scheme=light] body a[href*="SAMS-Hub"]{color:#344d82!important}
 html[data-sams-scheme=light] body a[href*="capwv.github.io"]{color:#344d82!important}
+
+/* ===== footer band (rebuild) ===== */
+footer.site-foot{display:block;margin:44px 0 0;padding:0;text-align:start;border-top:1px solid var(--line);background:var(--bg);position:relative;z-index:45}
+footer.site-foot .sf-inner{max-width:760px;margin:0 auto;padding:22px 16px calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand links social" "credit credit credit";column-gap:26px;row-gap:16px;align-items:center}
+footer.site-foot a{min-height:0;min-width:0}
+footer.site-foot .sf-brand{grid-area:brand;display:flex;align-items:center;gap:10px;min-width:0}
+footer.site-foot .sf-name{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1.7px;color:var(--mut);white-space:nowrap;direction:ltr;line-height:1}
+footer.site-foot .sf-links{grid-area:links;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+footer.site-foot .sf-family{margin:0;font-size:12px;line-height:1.85;color:var(--mut);text-align:center}
+footer.site-foot .sf-family b{color:var(--txt);font-weight:700}
+footer.site-foot .sf-family a{display:inline;color:var(--brand2);font-weight:700;text-decoration:none;border-bottom:1px solid transparent}
+footer.site-foot .sf-family a:hover{text-decoration:underline}
+footer.site-foot .sf-platforms{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.4px;color:var(--brand2);text-decoration:none;opacity:.95;direction:ltr}
+footer.site-foot .sf-platforms:hover{opacity:1;text-decoration:underline}
+footer.site-foot .sf-social{grid-area:social;display:flex;gap:10px;justify-self:end;align-items:center}
+footer.site-foot .sf-social a.social{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;width:44px;height:44px}
+footer.site-foot .sf-credit{grid-area:credit;font-size:11.5px;line-height:1;color:var(--mut);letter-spacing:.6px;text-align:end;direction:ltr;opacity:.9}
+footer.site-foot .sf-credit b{color:var(--txt);letter-spacing:1.1px;font-weight:700}
+@media(max-width:760px){
+  footer.site-foot{margin-top:32px}
+  footer.site-foot .sf-inner{grid-template-columns:auto auto;grid-template-areas:"brand social" "links links" "credit credit";column-gap:14px;row-gap:14px;padding:18px 16px calc(30px + env(safe-area-inset-bottom))}
+  footer.site-foot .sf-links{align-items:center}
+  footer.site-foot .sf-family{font-size:11.5px;line-height:1.9}
+}
+
+
 </style>
 </head>
 <body>
@@ -633,15 +659,19 @@ html[data-sams-scheme=light] body a[href*="capwv.github.io"]{color:#344d82!impor
 </div>
 
 <div id="toast" class="toast"></div>
-<footer>
-  <div class="foot-brand"><span>IUA · SIRA</span></div>
-  <div class="foot-credit">Created by <b>AHMED WAEL</b></div>
-  <div class="socials">
-    <a class="social" href="https://www.linkedin.com/in/ahmed-wael-othman" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-    <a class="social" href="mailto:ahmedwaelothman612@gmail.com" title="ahmedwaelothman612@gmail.com" aria-label="Gmail"><i class="fa-solid fa-envelope"></i></a>
+<footer class="site-foot">
+  <div class="sf-inner">
+    <div class="sf-brand"><span class="sf-name" dir="ltr">IUA · SIRA</span></div>
+    <div class="sf-links">
+      <p class="sf-family">من أسرة <b>Infinity University Activity</b> · جرب كمان <a href="https://infinity-team-1-iua.github.io/IUA-SAMS/" target="_blank" rel="noopener">منصة SAMS للملخصات والامتحانات</a></p>
+      <a class="sf-platforms" href="https://capwv.github.io/SAMS-Hub/" target="_blank" rel="noopener" dir="ltr">Platforms &amp; Tools</a>
+    </div>
+    <div class="sf-social">
+      <a class="social" href="https://www.linkedin.com/in/ahmed-wael-othman" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+      <a class="social" href="mailto:ahmedwaelothman612@gmail.com" title="ahmedwaelothman612@gmail.com" aria-label="Gmail"><i class="fa-solid fa-envelope"></i></a>
+    </div>
+    <div class="sf-credit" dir="ltr">Created by <b>AHMED WAEL</b></div>
   </div>
-  <div class="family">من أسرة <b>Infinity University Activity</b> · جرب كمان <a href="https://infinity-team-1-iua.github.io/IUA-SAMS/" target="_blank" rel="noopener">منصة SAMS للملخصات والامتحانات</a></div>
-  <p style="text-align:center;margin:16px" dir="ltr"><a style="color:#7dd3fc" href="https://capwv.github.io/SAMS-Hub/">Platforms &amp; Tools</a></p>
 </footer>
 
 <script src="majors.js" defer></script>

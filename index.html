@@ -911,6 +911,11 @@ html[data-sams-scheme=light] body a[href*="capwv.github.io"]{color:#344d82!impor
       <div class="brand-name">SIRA <b>| سيرة</b></div>
       <div class="brand-sub">ATS CV BUILDER · IUA</div>
     </div>
+    <div class="theme-dock" role="group" aria-label="مظهر الموقع">
+      <button type="button" data-theme="light" aria-label="فاتح" title="فاتح"><i class="fa-solid fa-sun"></i></button>
+      <button type="button" data-theme="mid" aria-label="وسط" title="وسط"><i class="fa-solid fa-cloud-sun"></i></button>
+      <button type="button" data-theme="dark" aria-label="داكن" title="داكن"><i class="fa-solid fa-moon"></i></button>
+    </div>
   </div>
 </div>
 
@@ -1207,9 +1212,9 @@ RENDER.contact = () => `
   <span class="step-ico"><i class="fa-solid fa-id-card"></i></span>
   <div class="step-title">معلوماتك الأساسية</div>
   <p class="step-hint">دي أول حاجة الـ ATS بيدور عليها. الاسم والإيميل والموبايل <b>إجباري</b>، الباقي اختياري بس بيعلّي السكور.</p>
-  <label class="lbl" for="c_name">اسمك بالإنجليزي (زي ما هيظهر في الـ CV) *</label>
+  <label class="lbl" for="c_name">اسمك (زي ما هيظهر في الـ CV) — عربي أو إنجليزي *</label>
   <input id="c_name" class="inp en" placeholder="e.g. Ahmed Wael" value="${esc(S.contact.name)}">
-  <div class="err" id="e_name">لازم تكتب اسمك بالإنجليزي</div>
+  <div class="err" id="e_name">اكتب اسمك — عربي أو إنجليزي</div>
   <label class="lbl" for="c_email">الإيميل *</label>
   <input id="c_email" class="inp en" type="email" placeholder="name@gmail.com" value="${esc(S.contact.email)}">
   <div class="err" id="e_email">اكتب إيميل صح</div>
@@ -1824,7 +1829,7 @@ const AR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEF
 function findArabicFields(){
   const out=[]; const stepIx={contact:0,edu:2,exp:3,proj:4,skills:5,certs:6,job:7};
   const chk=(val,label,step)=>{ if(AR_RE.test(String(val||''))) out.push({label,step}); };
-  chk(S.contact.name,'اسمك — اكتبه بالإنجليزي','contact');
+  chk(S.contact.name,'اسمك — اكتبه','contact');
   chk(S.contact.city,'المدينة','contact');
   ['email','phone','linkedin','github'].forEach(k=>chk(S.contact[k],'بيانات التواصل: '+k,'contact'));
   ['start','end','gpa'].forEach(k=>chk(S.edu[k],'بيانات التعليم: '+k,'edu'));
@@ -1930,7 +1935,7 @@ function validateStep(){
   normalizeDigits();
   const id = STEPS[S.step].id; let ok=true;
   if(id==='contact'){
-    ok = showErr('e_name', !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ\s.'’\-]{1,}$/.test(S.contact.name.trim())) && ok;
+    ok = showErr('e_name', !/^\p{L}[\p{L}\s.'’\-]{1,}$/u.test(S.contact.name.trim())) && ok;
     ok = showErr('e_email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.contact.email.trim())) && ok;
     ok = showErr('e_phone', S.contact.phone.replace(/\D/g,'').length<8) && ok;
   }
@@ -2370,6 +2375,30 @@ body .iua-top a{min-height:32px!important;font-size:11.5px!important}
 .gauge .num{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transform:translateY(-4px)}
 .gauge .num .rng{line-height:1;letter-spacing:-.02em}
 .gauge .of{font-size:11px;margin-top:4px;opacity:.85;letter-spacing:.2px}
+
+/* theme dock in the header: no floating control over content */
+#sams-appearance-control{display:none!important}
+.theme-dock{margin-inline-start:auto;display:flex;gap:2px;padding:3px;border-radius:999px;
+  border:1px solid var(--line2);background:rgba(126,140,168,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.theme-dock button{width:34px;height:30px;border:0;border-radius:999px;background:transparent;color:var(--mut);
+  display:inline-grid;place-items:center;font-size:12.5px;cursor:pointer;transition:background-color .18s var(--ease),color .18s var(--ease),transform .18s var(--ease)}
+.theme-dock button:hover{color:var(--txt)}
+.theme-dock button:active{transform:scale(.94)}
+.theme-dock button[aria-pressed=true]{background:rgba(122,167,255,.2);color:var(--brand2);box-shadow:inset 0 0 0 1px rgba(122,167,255,.35)}
+@media(max-width:400px){.theme-dock button{width:32px;height:28px;font-size:11.5px}}
+
+/* result screen rhythm: one dominant card, then quieter sections */
+#result>.card:first-child{padding:26px 20px 22px;border-color:rgba(122,167,255,.3);box-shadow:var(--sh-lift),var(--edge);
+  background-image:radial-gradient(130% 90% at 50% -10%,rgba(122,167,255,.13),transparent 62%)}
+#result>.card:first-child .step-title{font-size:13px;color:var(--mut);text-align:center;font-weight:700}
+#result>.card:not(:first-child){padding:15px 16px 16px}
+#result>.card:not(:first-child) .step-title{font-size:15.5px;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+#result>.card:not(:first-child) .step-title::before{content:"";flex:none;width:4px;height:16px;border-radius:3px;
+  background:linear-gradient(180deg,var(--brand2),rgba(122,167,255,.2))}
+#result>.card:last-child{border-color:rgba(122,167,255,.22);background-image:linear-gradient(180deg,rgba(122,167,255,.05),transparent 30%)}
+
+#result .fix .chip{border-radius:10px;min-width:0;min-height:34px;padding:5px 12px;font-size:12px;flex:none;
+  background:rgba(122,167,255,.12);border:1px solid rgba(122,167,255,.28);color:var(--brand2);font-weight:800}
 </style>
 <script src="cvcore.js"></script>
 <script src="cvexport.js"></script>
@@ -2394,6 +2423,30 @@ body .iua-top a{min-height:32px!important;font-size:11.5px!important}
       requestAnimationFrame(function(){ requestAnimationFrame(function(){ ring.style.strokeDashoffset=target; }); });
     }
   }).observe(result,{childList:true});
+})();
+</script>
+
+<script>
+/* theme dock: writes the same stored choice the page already reads */
+(function(){
+  var key='sams-appearance-v1', dock=document.querySelector('.theme-dock');
+  if(!dock) return;
+  function mark(){
+    var cur=document.documentElement.getAttribute('data-sams-appearance')||'light';
+    [].forEach.call(dock.querySelectorAll('button[data-theme]'),function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-theme')===cur));
+    });
+  }
+  dock.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-theme]'); if(!b) return;
+    var m=b.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-sams-appearance',m);
+    document.documentElement.setAttribute('data-sams-scheme',m);
+    try{ localStorage.setItem(key,m); }catch(_){}
+    mark();
+  });
+  mark();
+  setTimeout(mark,300);
 })();
 </script>
 </body>
